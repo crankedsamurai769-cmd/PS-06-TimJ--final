@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SevaLink — Community Volunteer Coordinator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <link rel="stylesheet" href="hark-charts.css" />
+    <style>
+      /* SevaLink: calm, minimal. One accent (sage), hairlines over boxes, spacing on 4/8/12/16/24/32/48. */
+      body {
+        --x-accent: light-dark(#53685b, #8fa898);
+        --x-accent-soft: color-mix(in srgb, var(--chart-2) 16%, transparent);
+        --x-on-accent: var(--fill-primary-on);
+        --x-surface: var(--mat-agent);
+        --x-t: var(--dur-quick) var(--ease-out);
+      }
+      .x-app { display: grid; gap: 48px; padding-top: 48px; }
+      .x-label { font: var(--type-tag); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+      .x-h { font: var(--type-heading); font-weight: var(--weight-regular); letter-spacing: -0.01em; }
+      .x-sub { font: var(--type-small); line-height: 1.6; color: var(--text-secondary); max-width: 60ch; }
+      .x-meta { font: var(--type-caption); line-height: 1.5; color: var(--text-secondary); }
+      .x-empty { font: var(--type-small); color: var(--text-secondary); padding: 12px 0; }
+      .x-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .x-row--between { justify-content: space-between; }
+
+      /* Header */
+      .x-top { display: grid; gap: 32px; }
+      .x-brand { display: grid; gap: 8px; }
+      .x-brand h1 { font: var(--type-display); font-weight: var(--weight-regular); letter-spacing: -0.03em; line-height: 1.1; }
+      .x-brand p { font: var(--type-body); line-height: 1.6; color: var(--text-secondary); }
+      .x-stats { display: flex; flex-wrap: wrap; gap: 16px 48px; }
+      .x-stats div { display: grid; gap: 4px; }
+      .x-stats b { font: var(--type-heading); font-weight: var(--weight-regular); font-variant-numeric: tabular-nums; }
+      .x-tabs { display: flex; gap: 32px; border-bottom: 1px solid var(--stroke-secondary); overflow-x: auto; scrollbar-width: none; }
+      .x-tabs::-webkit-scrollbar { display: none; }
+      .x-tabs button {
+        flex: none; min-height: var(--tap); padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap;
+        font: var(--type-label); color: var(--text-secondary); box-shadow: inset 0 -2px 0 transparent;
+        transition: color var(--x-t), box-shadow var(--x-t);
+      }
+      .x-tabs button:hover { color: var(--text-primary); }
+      .x-tabs button[aria-selected="true"] { color: var(--text-primary); box-shadow: inset 0 -2px 0 var(--x-accent); }
+      .x-panel { display: grid; gap: 32px; animation: x-fade 0.3s var(--ease-out); }
+      .x-panel[hidden] { display: none; }
+
+      /* Controls and buttons */
+      textarea, input, select {
+        width: 100%; min-height: 40px; padding: 8px 12px; font: var(--type-small); color: var(--text-primary);
+        background: var(--x-surface); border: 1px solid var(--stroke-secondary); border-radius: var(--r-s);
+        transition: border-color var(--x-t), box-shadow var(--x-t), background var(--x-t);
+      }
+      :is(textarea, input, select):hover { border-color: var(--stroke-primary); }
+      :is(textarea, input, select):focus { outline: none; border-color: var(--x-accent); box-shadow: 0 0 0 3px var(--x-accent-soft); }
+      textarea { min-height: 180px; padding: 20px 24px; resize: vertical; font: var(--type-body); line-height: 1.6; border-radius: var(--r-m); }
+      .x-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 20px;
+        border-radius: var(--r-pill); border: 1px solid var(--stroke-primary); background: transparent; color: var(--text-primary);
+        font: var(--type-label); white-space: nowrap; cursor: pointer;
+        transition: background var(--x-t), border-color var(--x-t), color var(--x-t), transform var(--x-t);
+      }
+      .x-btn:hover { background: var(--hover-wash); border-color: var(--text-tertiary); }
+      .x-btn:active { transform: scale(0.98); }
+      .x-btn--primary { background: var(--x-accent); border-color: transparent; color: var(--x-on-accent); }
+      .x-btn--primary:hover { background: var(--x-accent); filter: brightness(0.92); border-color: transparent; }
+      .x-btn--ghost { border-color: transparent; color: var(--text-secondary); }
+      .x-btn--ghost:hover { color: var(--text-primary); border-color: transparent; }
+      .x-btn--sm { min-height: 32px; padding: 0 14px; font: var(--type-tag); }
+      @media (pointer: coarse) { .x-btn, .x-btn--sm { min-height: var(--tap); } }
+      .x-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+      /* New request */
+      .x-compose { width: min(720px, 100%); margin-inline: auto; display: grid; gap: 16px; }
+      .x-compose > .x-intro { text-align: center; justify-items: center; }
+      .x-intro { display: grid; gap: 8px; margin-bottom: 8px; }
+      .x-samples { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; }
+      .x-sample {
+        min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: none; cursor: pointer;
+        font: var(--type-small); color: var(--text-secondary); transition: background var(--x-t), color var(--x-t);
+      }
+      .x-sample:hover { background: var(--hover-wash); color: var(--text-primary); }
+      .x-compose > .x-actions { justify-content: center; margin-top: 8px; }
+      .x-result { padding-top: 40px; border-top: 1px solid var(--stroke-secondary); }
+      .x-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+      .x-fields[hidden] { display: none; }
+      .x-field { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--stroke-secondary); min-width: 0; }
+      .x-field--wide { grid-column: 1 / -1; }
+      .x-field > label { font: var(--type-tag); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); }
+      .x-fields :is(input, select) { background: transparent; border-color: transparent; padding-inline: 8px; }
+      .x-fields :is(input, select):hover { background: var(--hover-wash); border-color: transparent; }
+      .x-fields :is(input, select):focus { background: var(--x-surface); }
+      .x-json summary {
+        display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; list-style: none;
+        font: var(--type-tag); color: var(--text-secondary); transition: color var(--x-t);
+      }
+      .x-json summary::-webkit-details-marker { display: none; }
+      .x-json summary:hover { color: var(--text-primary); }
+      .x-json summary::after { content: "\2009+"; }
+      .x-json[open] summary::after { content: "\2009\2212"; }
+      .x-json pre {
+        margin: 8px 0 0; padding: 16px 20px; border-radius: var(--r-s); background: var(--fill-tertiary); max-height: 280px; overflow: auto;
+        font: var(--weight-regular) var(--size-caption)/1.6 "Geist Mono", ui-monospace, monospace; white-space: pre-wrap;
+      }
+
+      /* Board */
+      .x-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .x-toolbar > input { flex: 2 1 240px; width: auto; }
+      .x-toolbar > select { flex: 1 1 160px; width: auto; }
+      .x-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
+      .x-col { display: grid; gap: 12px; align-content: start; min-width: 0; }
+      .x-col > h3 { display: flex; align-items: baseline; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-count { font: var(--type-caption); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+      .x-task {
+        display: grid; gap: 12px; padding: 16px; cursor: pointer; color: var(--text-primary);
+        background: var(--x-surface); border: 1px solid var(--stroke-secondary); border-radius: var(--r-s);
+        transition: border-color var(--x-t), box-shadow var(--x-t), transform var(--x-t);
+      }
+      .x-task:hover { border-color: var(--stroke-primary); box-shadow: 0 8px 24px -12px var(--transparent-primary); transform: translateY(-1px); }
+      .x-task__title { display: grid; gap: 4px; }
+      .x-task__title b { font: var(--type-label); line-height: 1.4; }
+      .x-task .x-btn { justify-self: start; margin: -4px 0 -6px -14px; }
+      .x-urg { font: var(--type-tag); padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap; background: var(--fill-tertiary); color: var(--text-secondary); }
+      .x-urg[data-u="Critical"] { background: color-mix(in srgb, var(--fill-system-red) 12%, transparent); color: color-mix(in srgb, var(--fill-system-red) 75%, var(--text-primary)); }
+      .x-urg[data-u="High"] { background: color-mix(in srgb, var(--fill-system-orange) 12%, transparent); color: color-mix(in srgb, var(--fill-system-orange) 55%, var(--text-primary)); }
+      .x-urg[data-u="Medium"] { color: var(--text-primary); }
+      .x-urg[data-u="Low"] { background: transparent; box-shadow: inset 0 0 0 1px var(--stroke-secondary); }
+      .x-cat { display: inline-flex; align-items: center; gap: 6px; font: var(--type-caption); color: var(--text-secondary); }
+      .x-cat::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--text-tertiary)); }
+      .x-avs { display: flex; }
+      .x-avs .x-av { box-shadow: 0 0 0 2px var(--fill-primary-on); }
+      .x-avs .x-av + .x-av { margin-left: -6px; }
+      .x-av {
+        width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none;
+        background: var(--fill-tertiary); color: var(--text-primary); font: var(--type-tag);
+      }
+      .x-av--lg { width: 36px; height: 36px; font-size: var(--size-meta); }
+
+      /* Lists: matches, assigned, roster */
+      .x-rows { display: grid; }
+      .x-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-item:last-child { border-bottom: 0; }
+      .x-item__body { display: grid; gap: 4px; min-width: 0; }
+      .x-item__name { font: var(--type-label); }
+      .x-item__side { display: flex; align-items: center; gap: 16px; }
+      .x-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+      .x-tag { font: var(--type-caption); padding: 2px 8px; border-radius: var(--r-pill); background: var(--fill-tertiary); color: var(--text-secondary); white-space: nowrap; }
+      .x-why { font: var(--type-caption); line-height: 1.5; color: var(--text-secondary); }
+      .x-score { display: inline-flex; align-items: center; gap: 8px; }
+      .x-score b { font: var(--type-label); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+      .x-bar { width: 56px; height: 3px; border-radius: var(--r-pill); background: var(--fill-tertiary); overflow: hidden; }
+      .x-bar i { display: block; height: 100%; background: var(--x-accent); }
+      .x-vrow {
+        display: grid; grid-template-columns: 36px minmax(0, 1.2fr) minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.6fr) 56px 72px;
+        gap: 8px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--stroke-secondary);
+      }
+      .x-vhead { padding: 0 0 12px; }
+      .x-vrow .x-num { font: var(--type-small); font-variant-numeric: tabular-nums; }
+      .x-full { color: color-mix(in srgb, var(--fill-system-red) 75%, var(--text-primary)); }
+
+      /* Drawers */
+      .x-drawer { position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; background: color-mix(in srgb, var(--fill-primary) 16%, transparent); animation: x-fade var(--x-t); }
+      .x-drawer[hidden] { display: none; }
+      .x-sheet {
+        width: min(560px, 100%); height: 100%; overflow-y: auto; padding: 32px 32px 48px; display: grid; gap: 32px; align-content: start;
+        background: var(--fill-primary-on); box-shadow: var(--hark-shadow); animation: x-slide 0.32s var(--ease-out);
+      }
+      .x-sheet__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .x-sheet h2 { font: var(--type-title); letter-spacing: -0.02em; line-height: 1.25; }
+      .x-block { display: grid; gap: 12px; }
+      .x-quote { font: var(--type-small); line-height: 1.6; color: var(--text-secondary); padding-left: 12px; border-left: 2px solid var(--stroke-secondary); }
+      .x-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin: 0; }
+      .x-facts div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-facts dd { margin: 0; font: var(--type-small); text-align: right; }
+      .x-form { display: grid; gap: 20px; }
+      .x-form label { display: grid; gap: 8px; }
+      .x-log { display: grid; margin: 0; padding: 0; list-style: none; max-height: 220px; overflow-y: auto; }
+      .x-log li { padding: 10px 0; border-bottom: 1px solid var(--stroke-secondary); font: var(--type-small); line-height: 1.5; }
+      .x-log li:last-child { border-bottom: 0; }
+      .x-log time { display: block; font: var(--type-caption); color: var(--text-secondary); }
+      .x-note { display: flex; gap: 8px; }
+      .x-note input { flex: 1 1 auto; }
+
+      /* Board sections */
+      .x-col { padding: 16px; border-radius: var(--r-m); border-top: 3px solid var(--tone); background: color-mix(in srgb, var(--fill-tertiary) 55%, transparent); }
+      .x-col[data-group="open"] { --tone: var(--chart-3); }
+      .x-col[data-group="active"] { --tone: var(--chart-1); }
+      .x-col[data-group="done"] { --tone: var(--chart-2); }
+      .x-col > h3 { align-items: center; justify-content: space-between; }
+      .x-badge { min-width: 24px; padding: 1px 8px; border-radius: var(--r-pill); background: var(--fill-primary-on); font: var(--type-tag); text-align: center; font-variant-numeric: tabular-nums; }
+      .x-st { display: inline-flex; align-items: center; gap: 6px; font: var(--type-caption); color: var(--text-secondary); }
+      .x-st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--text-secondary); }
+      .x-st[data-s="In Progress"]::before { border-color: var(--fill-system-orange); background: var(--fill-system-orange); }
+      .x-st[data-s="Completed"]::before { border-color: var(--fill-system-green); background: var(--fill-system-green); }
+      .x-col[data-group="pending"] { --tone: var(--fill-system-orange); }
+      @media (min-width: 900px) { .x-board.x-board--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      .x-st[data-s="Pending review"]::before { border-color: var(--fill-system-orange); }
+      .x-rej { justify-self: start; font: var(--type-tag); padding: 2px 10px; border-radius: var(--r-pill); white-space: nowrap; background: color-mix(in srgb, var(--fill-system-red) 14%, transparent); color: color-mix(in srgb, var(--fill-system-red) 75%, var(--text-primary)); }
+      .x-flag { font: var(--type-tag); padding: 2px 10px; border-radius: var(--r-pill); white-space: nowrap; background: color-mix(in srgb, var(--chart-5) 30%, transparent); }
+      .x-flag::before { content: "! "; }
+      .x-rejgrid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 12px; }
+
+      /* Sign in */
+      .x-shell { display: grid; gap: 48px; }
+      .x-shell[hidden], .x-login[hidden], .x-form label[hidden], .x-field[hidden], .x-block[hidden] { display: none; }
+      .x-login { width: min(460px, 100%); margin: 0 auto; display: grid; gap: 24px; }
+      .x-login .x-brand { text-align: center; }
+      .x-card { padding: 24px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-l); background: var(--x-surface); display: grid; gap: 20px; }
+      .x-card .x-tabs { gap: 24px; }
+      .x-card .x-tabs button { min-width: var(--tap); }
+      .x-card > .x-btn { min-height: var(--tap); }
+      .x-creds { padding: 12px 16px; border-radius: var(--r-s); background: var(--fill-tertiary); font: var(--type-caption); line-height: 1.7; color: var(--text-secondary); }
+      .x-creds code { font-family: "Geist Mono", ui-monospace, monospace; color: var(--text-primary); }
+      .x-err { font: var(--type-caption); color: color-mix(in srgb, var(--fill-system-red) 75%, var(--text-primary)); }
+      .x-err:empty { display: none; }
+      .x-pane { display: grid; gap: 20px; }
+      .x-pane[hidden], .x-linkbtn[hidden] { display: none; }
+      #signin-btn, #signup-btn { min-height: var(--tap); }
+      .x-linkbtn { justify-self: center; min-height: var(--tap); padding: 0 8px; border: 0; background: none; color: var(--text-primary); font: var(--type-small); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .x-hint { font: var(--type-caption); color: var(--text-secondary); }
+      .x-hint:empty { display: none; }
+      .x-hint[data-s="weak"] b { color: color-mix(in srgb, var(--fill-system-red) 75%, var(--text-primary)); }
+      .x-hint[data-s="ok"] b { color: color-mix(in srgb, var(--fill-system-orange) 70%, var(--text-primary)); }
+      .x-hint[data-s="strong"] b { color: color-mix(in srgb, var(--fill-system-green) 70%, var(--text-primary)); }
+      .x-demo summary { min-height: var(--tap); display: flex; align-items: center; justify-content: center; font: var(--type-small); color: var(--text-secondary); cursor: pointer; }
+      .x-demo ul { margin: 8px 0 0; padding: 12px 16px; list-style: none; }
+
+      /* Signed-in bar and notifications */
+      .x-userbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .x-who b { font: var(--type-label); }
+      .x-role { font: var(--type-tag); letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 8px; border-radius: var(--r-pill); background: var(--x-accent-soft); }
+      .x-bellwrap { position: relative; display: flex; align-items: center; gap: 8px; }
+      .x-bell { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--stroke-secondary); background: transparent; color: var(--text-primary); display: grid; place-items: center; cursor: pointer; transition: border-color var(--x-t); }
+      .x-bell:hover { border-color: var(--stroke-primary); }
+      .x-bell svg { width: 18px; height: 18px; }
+      .x-bell__n { position: absolute; top: -4px; right: -4px; min-width: 20px; padding: 0 5px; border-radius: var(--r-pill); background: var(--x-accent); color: var(--x-on-accent); font: var(--type-tag); line-height: 20px; text-align: center; }
+      .x-bell__n:empty { display: none; }
+      .x-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 70; width: min(380px, calc(100vw - 32px)); padding: 16px 20px; display: grid; gap: 8px; background: var(--fill-primary-on); border: 1px solid var(--stroke-secondary); border-radius: var(--r-m); box-shadow: var(--hark-shadow); animation: x-in var(--x-t); }
+      .x-pop[hidden] { display: none; }
+      .x-pop ul { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+      .x-pop li { position: relative; padding: 10px 0 10px 16px; border-bottom: 1px solid var(--stroke-secondary); font: var(--type-small); line-height: 1.5; }
+      .x-pop li:last-child { border-bottom: 0; }
+      .x-pop li.is-unread::before { content: ""; position: absolute; left: 0; top: 17px; width: 6px; height: 6px; border-radius: 50%; background: var(--x-accent); }
+      .x-pop li[data-open] { cursor: pointer; }
+      .x-pop time { display: block; font: var(--type-caption); color: var(--text-secondary); }
+
+      /* Area intelligence */
+      .x-result { width: min(1040px, 100%); }
+      .x-formgrid { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 32px; align-items: start; }
+      .x-formgrid[hidden] { display: none; }
+      .x-formmain { display: grid; gap: 16px; min-width: 0; }
+      .x-insight { padding: 20px; border-radius: var(--r-m); background: var(--fill-tertiary); display: grid; gap: 12px; }
+      .x-insight p { font: var(--type-small); line-height: 1.55; color: var(--text-secondary); }
+      .x-risk { justify-self: start; font: var(--type-tag); padding: 2px 10px; border-radius: var(--r-pill); background: var(--fill-primary-on); white-space: nowrap; }
+      .x-risk[data-r="High"] { background: color-mix(in srgb, var(--fill-system-red) 14%, transparent); color: color-mix(in srgb, var(--fill-system-red) 75%, var(--text-primary)); }
+      .x-risk[data-r="Medium-High"] { background: color-mix(in srgb, var(--fill-system-orange) 14%, transparent); color: color-mix(in srgb, var(--fill-system-orange) 55%, var(--text-primary)); }
+      .x-risk[data-r="Medium"] { background: color-mix(in srgb, var(--chart-5) 35%, transparent); }
+      .x-risk[data-r="Low"] { background: color-mix(in srgb, var(--chart-2) 20%, transparent); }
+      .x-warn { padding: 16px 20px; border-radius: var(--r-m); border: 1px solid var(--chart-5); background: color-mix(in srgb, var(--chart-5) 18%, transparent); display: grid; gap: 12px; }
+      .x-warn[hidden] { display: none; }
+      .x-warn > b { display: flex; align-items: center; gap: 8px; font: var(--type-label); }
+      .x-warn > b::before { content: "!"; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--chart-5); color: var(--text-primary); font: var(--type-tag); }
+      .x-warn p { font: var(--type-small); line-height: 1.55; }
+      .x-chipbtn { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--stroke-primary); background: var(--fill-primary-on); color: var(--text-primary); font: var(--type-small); cursor: pointer; transition: border-color var(--x-t); }
+      .x-chipbtn:hover { border-color: var(--text-primary); }
+      @media (pointer: coarse) { .x-chipbtn { min-height: var(--tap); } }
+
+      /* Profile toggles, stars, feedback */
+      .x-narrow { width: min(720px, 100%); display: grid; gap: 32px; }
+      .x-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+      .x-toggle { min-height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--stroke-secondary); background: transparent; color: var(--text-secondary); font: var(--type-small); cursor: pointer; transition: background var(--x-t), color var(--x-t); }
+      .x-toggle[aria-pressed="true"] { background: var(--x-accent); border-color: transparent; color: var(--x-on-accent); }
+      @media (pointer: coarse) { .x-toggle { min-height: var(--tap); } }
+      .x-stars { color: var(--fill-system-orange); letter-spacing: 1px; white-space: nowrap; }
+      .x-stars i { font-style: normal; color: var(--stroke-primary); }
+      .x-fb { display: grid; gap: 4px; font: var(--type-caption); line-height: 1.5; color: var(--text-secondary); }
+      .x-rates { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+      .x-rate { padding: 20px; border: 1px solid var(--stroke-secondary); border-left: 3px solid var(--chart-2); border-radius: var(--r-m); background: var(--x-surface); display: grid; gap: 12px; }
+      .x-starpick { display: flex; gap: 2px; }
+      .x-starpick button { width: var(--tap); height: var(--tap); border: 0; background: none; font-size: 26px; line-height: 1; color: var(--stroke-primary); cursor: pointer; transition: color var(--x-t), transform var(--x-t); }
+      .x-starpick button:hover { transform: scale(1.1); }
+      .x-starpick button.is-on { color: var(--fill-system-orange); }
+      .x-status { width: auto; min-width: 180px; }
+      .x-resp { font: var(--type-tag); padding: 2px 10px; border-radius: var(--r-pill); white-space: nowrap; }
+      .x-resp[data-r="awaiting"] { background: color-mix(in srgb, var(--fill-system-orange) 14%, transparent); color: color-mix(in srgb, var(--fill-system-orange) 55%, var(--text-primary)); }
+      .x-resp[data-r="accepted"] { background: color-mix(in srgb, var(--fill-system-green) 14%, transparent); color: color-mix(in srgb, var(--fill-system-green) 55%, var(--text-primary)); }
+      .x-rate--resp { border-left-color: var(--fill-system-orange); background: color-mix(in srgb, var(--fill-system-orange) 6%, var(--x-surface)); }
+
+      .x-toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+      .x-toast {
+        padding: 10px 20px; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on);
+        font: var(--type-small); box-shadow: var(--hark-shadow); animation: x-in var(--x-t);
+      }
+      @keyframes x-in { from { opacity: 0; transform: translateY(8px); } }
+      @keyframes x-fade { from { opacity: 0; } }
+      @keyframes x-slide { from { opacity: 0; transform: translateX(32px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .x-panel, .x-drawer, .x-sheet, .x-toast { animation: none; }
+        .x-task:hover { transform: none; }
+      }
+      @media (max-width: 899px) {
+        .x-board, .x-formgrid { grid-template-columns: minmax(0, 1fr); }
+        .x-vrow { grid-template-columns: 36px minmax(0, 1fr) auto; }
+        .x-vhead { display: none; }
+        .x-vrow { align-items: start; }
+        .x-vrow > :nth-child(n + 3):not(.x-num) { grid-column: 2; }
+        .x-vrow > .x-num { grid-column: 3; grid-row: 1; }
+        .x-vrow > .x-num + .x-num { grid-row: 2; }
+      }
+      @media (max-width: 599px) {
+        .x-app { gap: 32px; padding-top: 24px; }
+        .x-stats { gap: 16px 32px; }
+        .x-tabs { gap: 24px; }
+        .x-board, .x-fields, .x-facts { grid-template-columns: minmax(0, 1fr); }
+        .x-field { grid-template-columns: 96px minmax(0, 1fr); }
+        textarea { padding: 16px; }
+        .x-sheet { padding: 24px 20px 40px; gap: 24px; }
+        .x-item { grid-template-columns: auto minmax(0, 1fr); }
+        .x-item__side { grid-column: 2; justify-content: space-between; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <main class="main x-app">
+        <!-- SIGN IN -->
+        <section class="x-login" id="login" aria-label="Sign in">
+          <div class="x-brand">
+            <h1>SevaLink</h1>
+            <p>Community volunteer coordination, from a message to a matched volunteer in seconds.</p>
+          </div>
+          <div class="x-card" id="login-form">
+            <div class="x-tabs" id="role-tabs" role="tablist" aria-label="Sign in as">
+              <button type="button" role="tab" data-role-tab="admin" aria-selected="true">Admin</button>
+              <button type="button" role="tab" data-role-tab="volunteer" aria-selected="false">Volunteer</button>
+              <button type="button" role="tab" data-role-tab="customer" aria-selected="false">Customer</button>
+            </div>
+            <div class="x-pane" id="l-signin">
+              <div class="x-form">
+                <label id="l-user"><span class="x-label">Username</span><input id="l-username" value="admin" autocomplete="username" /></label>
+                <label><span class="x-label">Password</span><input id="l-pass" type="password" autocomplete="current-password" /></label>
+              </div>
+              <p class="x-err" id="l-err" role="alert"></p>
+              <button class="x-btn x-btn--primary" type="button" id="signin-btn">Sign in</button>
+              <div class="x-creds" id="l-creds"></div>
+            </div>
+            <div class="x-pane" id="l-signup" hidden>
+              <div class="x-form">
+                <label><span class="x-label">Name</span><input id="s-name" autocomplete="name" /></label>
+                <label><span class="x-label">Area</span><select id="s-area"></select></label>
+                <label id="s-skills-row"><span class="x-label">Skills <small>comma separated</small></span><input id="s-skills" placeholder="driving, first aid, Kannada" /></label>
+                <div class="x-block" id="s-days-row"><span class="x-label">Available days</span><div class="x-toggles" id="s-days" data-group="days"></div></div>
+                <div class="x-block" id="s-slots-row"><span class="x-label">Available slots</span><div class="x-toggles" id="s-slots" data-group="slots"></div></div>
+                <label><span class="x-label">Password <small>at least 6 characters; it is your login</small></span><input id="s-pass" type="password" autocomplete="new-password" /></label>
+                <p class="x-hint" id="s-strength" aria-live="polite"></p>
+                <label><span class="x-label">Confirm password</span><input id="s-pass2" type="password" autocomplete="new-password" /></label>
+              </div>
+              <p class="x-err" id="s-err" role="alert"></p>
+              <button class="x-btn x-btn--primary" type="button" id="signup-btn">Create account</button>
+            </div>
+            <button class="x-linkbtn" type="button" id="l-mode" hidden>New here? Create an account</button>
+          </div>
+          <details class="x-demo">
+            <summary>Demo accounts</summary>
+            <ul class="x-creds" id="l-demo"></ul>
+          </details>
+          <p class="x-sub" style="text-align: center; margin-inline: auto">Client-side demo with no backend. Everything lives in memory and resets on reload; signing out keeps it.</p>
+        </section>
+
+        <div class="x-shell" id="app" hidden>
+        <header class="x-top">
+          <div class="x-userbar">
+            <div class="x-who"><span class="x-av x-av--lg" id="me-av"></span><b id="me-name"></b><span class="x-role" id="me-role"></span></div>
+            <div class="x-bellwrap">
+              <button class="x-bell" type="button" id="bell" aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                <span class="x-bell__n" id="bell-n"></span>
+              </button>
+              <button class="x-btn x-btn--sm" type="button" id="signout">Sign out</button>
+              <div class="x-pop" id="notif-pop" hidden role="dialog" aria-label="Notifications">
+                <div class="x-row x-row--between"><span class="x-label">Notifications</span><button class="x-btn x-btn--ghost x-btn--sm" type="button" id="mark-read">Mark all read</button></div>
+                <ul id="notif-list"></ul>
+                <p class="x-meta">In-app only. No SMS or email is sent.</p>
+              </div>
+            </div>
+          </div>
+          <div class="x-brand">
+            <h1>SevaLink</h1>
+            <p id="brand-sub">Community volunteer coordination, from a message to a matched volunteer in seconds.</p>
+          </div>
+          <div class="x-stats" id="tiles"></div>
+          <div class="x-tabs" id="tabs" role="tablist" aria-label="Views">
+            <button type="button" role="tab" data-tab="new" data-roles="admin customer" aria-selected="true">New Request</button>
+            <button type="button" role="tab" data-tab="board" data-roles="admin" aria-selected="false">Task Board</button>
+            <button type="button" role="tab" data-tab="mine" data-roles="volunteer customer" aria-selected="false" id="tab-mine">My Tasks</button>
+            <button type="button" role="tab" data-tab="profile" data-roles="volunteer" aria-selected="false">My Profile</button>
+            <button type="button" role="tab" data-tab="vols" data-roles="admin" aria-selected="false">Volunteers</button>
+            <button type="button" role="tab" data-tab="how" data-roles="admin volunteer customer" aria-selected="false">How it works</button>
+          </div>
+        </header>
+
+        <!-- 1. NEW REQUEST -->
+        <section class="x-panel" id="panel-new" role="tabpanel" aria-label="New request">
+          <div class="x-compose">
+            <div class="x-intro">
+              <h2 class="x-h" id="new-h">Paste a request as it arrived</h2>
+              <p class="x-sub" id="new-sub">A WhatsApp message, a phone note, a walk-in. Parsed with keyword dictionaries and regex, with no network calls.</p>
+            </div>
+            <textarea id="raw" aria-label="Incoming request text" placeholder="e.g. Urgent: elderly lady in Jayanagar needs insulin picked up today evening."></textarea>
+            <div class="x-samples"><span class="x-label">Try</span><div class="x-samples" id="samples"></div></div>
+            <div class="x-actions">
+              <button class="x-btn x-btn--primary" type="button" id="parse">Structure request</button>
+              <button class="x-btn x-btn--ghost" type="button" id="clear">Clear</button>
+            </div>
+          </div>
+          <div class="x-compose x-result">
+            <div class="x-intro">
+              <h2 class="x-h">Structured task</h2>
+              <p class="x-sub" id="parse-note">Nothing parsed yet.</p>
+            </div>
+            <div class="x-formgrid" id="formgrid" hidden>
+            <div class="x-formmain">
+            <div class="x-warn" id="loc-warn" hidden role="status"></div>
+            <div class="x-fields" id="form">
+              <div class="x-field x-field--wide"><label for="f-title">Title</label><input id="f-title" /></div>
+              <div class="x-field x-field--wide" id="row-cust"><label for="f-cust">Requester</label><select id="f-cust"></select></div>
+              <div class="x-field"><label for="f-cat">Category</label><select id="f-cat"></select></div>
+              <div class="x-field"><label for="f-urg">Urgency</label><select id="f-urg"></select></div>
+              <div class="x-field"><label for="f-area">Area</label><select id="f-area"></select></div>
+              <div class="x-field"><label for="f-day">Day</label><select id="f-day"></select></div>
+              <div class="x-field"><label for="f-slot">Slot</label><select id="f-slot"></select></div>
+              <div class="x-field"><label for="f-need">Needed</label><input id="f-need" type="number" min="1" max="20" aria-label="Volunteers needed" /></div>
+              <div class="x-field"><label for="f-ben">Helped</label><input id="f-ben" type="number" min="1" aria-label="Beneficiaries" /></div>
+              <div class="x-field x-field--wide"><label for="f-skills">Skills</label><input id="f-skills" placeholder="comma separated" /></div>
+            </div>
+            <div class="x-actions" id="create-row">
+              <button class="x-btn x-btn--primary" type="button" id="create">Create task</button>
+            </div>
+            </div>
+            <aside class="x-insight" id="area-insight" aria-label="Area insight"></aside>
+            </div>
+            <details class="x-json"><summary>View JSON</summary><pre id="json">{}</pre></details>
+          </div>
+        </section>
+
+        <!-- 3. TASK BOARD -->
+        <section class="x-panel" id="panel-board" role="tabpanel" aria-label="Task board" hidden>
+          <div class="x-toolbar">
+            <input id="q-task" type="search" aria-label="Search tasks" placeholder="Search title, area or skill" />
+            <select id="q-cat" aria-label="Category"></select>
+            <select id="q-urg" aria-label="Urgency"></select>
+          </div>
+          <div class="x-board" id="board"></div>
+          <details class="x-json" id="rej-wrap"><summary id="rej-sum">Rejected (0)</summary><div class="x-rejgrid" id="rej-list"></div></details>
+        </section>
+
+        <!-- MY TASKS (volunteer) / MY REQUESTS (customer) -->
+        <section class="x-panel" id="panel-mine" role="tabpanel" aria-label="My tasks" hidden>
+          <div class="x-intro"><h2 class="x-h" id="mine-h">My tasks</h2><p class="x-sub" id="mine-sub"></p></div>
+          <div class="x-block" id="resp-block" hidden>
+            <h3 class="x-label">Needs your response</h3>
+            <div class="x-rates" id="resps"></div>
+          </div>
+          <div class="x-block" id="rate-block" hidden>
+            <h3 class="x-label">Rate this help</h3>
+            <div class="x-rates" id="rates"></div>
+          </div>
+          <div class="x-board" id="mine-board"></div>
+          <div class="x-block" id="mine-rej" hidden><h3 class="x-label">Rejected</h3><div class="x-rejgrid" id="mine-rej-list"></div></div>
+        </section>
+
+        <!-- MY PROFILE (volunteer) -->
+        <section class="x-panel" id="panel-profile" role="tabpanel" aria-label="My profile" hidden>
+          <div class="x-narrow" id="profile"></div>
+        </section>
+
+        <!-- 4. VOLUNTEERS -->
+        <section class="x-panel" id="panel-vols" role="tabpanel" aria-label="Volunteers" hidden>
+          <div class="x-toolbar">
+            <input id="q-vol" type="search" aria-label="Search volunteers" placeholder="Search name, skill or area" />
+            <button class="x-btn x-btn--primary" type="button" id="open-add">Add volunteer</button>
+          </div>
+          <div class="x-rows" id="vol-list"></div>
+        </section>
+
+        <!-- 5. HOW IT WORKS -->
+        <section class="x-panel" id="panel-how" role="tabpanel" aria-label="How it works" hidden>
+          <div class="steps">
+            <article class="step">
+              <div class="step__intro"><p class="step__num">01</p><p class="step__eyebrow">Capture</p></div>
+              <div>
+                <h3>Take the request in the words it came in</h3>
+                <p>A coordinator pastes the WhatsApp message, call note or walk-in request. Nothing has to be filled in first.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">02</p><p class="step__eyebrow">Structure</p></div>
+              <div>
+                <h3>Turn free text into a task</h3>
+                <p>Keyword dictionaries and regex pull out category, skills, urgency, Bengaluru area, day and slot, volunteers needed and beneficiaries. Every field stays editable before the task is created.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">03</p><p class="step__eyebrow">Match &amp; track</p></div>
+              <div>
+                <h3>Rank the roster, assign, follow it to done</h3>
+                <p>The top five volunteers are scored out of 100 with a one-line reason each. Anyone already holding three active tasks is skipped. Assigning moves the task across the board and writes to its activity log.</p>
+              </div>
+            </article>
+          </div>
+          <div class="pair">
+            <div class="breakdown">
+              <dl>
+                <div class="row"><dt>Skills <small>Share of the task's required skills the volunteer has</small></dt><dd>40%</dd></div>
+                <div class="row"><dt>Availability <small>Day and slot, 15% + 10%</small></dt><dd>25%</dd></div>
+                <div class="row"><dt>Proximity <small>Same area full, neighbouring area half</small></dt><dd>20%</dd></div>
+                <div class="row"><dt>Workload <small>Falls with each active task held</small></dt><dd>10%</dd></div>
+                <div class="row"><dt>Rating <small>Past feedback, 3.0 to 5.0</small></dt><dd>5%</dd></div>
+                <div class="row row--total"><dt>Match score</dt><dd>0–100</dd></div>
+              </dl>
+              <p class="fineprint">Volunteers with 3 active tasks are excluded from matching entirely. A volunteer in the same high flood-risk area gets a note that they know the local flood routes.</p>
+            </div>
+            <div class="aside">
+              <h3>Future scope</h3>
+              <ul>
+                <li>WhatsApp and SMS intake, so no coordinator retypes anything</li>
+                <li>LLM parsing for messy, mixed-language messages</li>
+                <li>Map view of open tasks and nearby volunteers</li>
+                <li>Volunteer mobile app with accept and check-in</li>
+                <li>Kannada and Hindi input</li>
+                <li>Automatic reminders before each slot</li>
+              </ul>
+            </div>
+          </div>
+          <div class="cards">
+            <div>
+              <h3>Three roles</h3>
+              <p>Admins take requests, assign volunteers and set any status. Volunteers see their own tasks, move them to In Progress or Completed, and keep their skills and availability current. Customers post requests, follow their status and rate the help.</p>
+            </div>
+            <div>
+              <h3>Area checks</h3>
+              <p>Each Bengaluru area carries a flood-risk level, a note and its common needs. A flood report from a low-risk area gets a “Check location” prompt with nearby flood-prone areas, without blocking the task.</p>
+            </div>
+            <div>
+              <h3>Notifications and feedback</h3>
+              <p>Customers hear when a volunteer is assigned, starts and finishes; volunteers hear when assigned. Notifications are in-app only. A 1 to 5 star rating updates the volunteer's running average.</p>
+            </div>
+          </div>
+          <p class="fineprint">Area risk levels are based on BBMP/GBA flood-prone location lists (2020–2024 and April 2026 counts) and news reports; risk varies street by street.</p>
+        </section>
+        </div>
+      </main>
+
+      <footer class="foot">
+        <p><strong>SevaLink</strong> — hackathon prototype for PS 06, Community Resource &amp; Volunteer Coordination. All data is in-memory and resets on reload.</p>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+
+    <div class="x-drawer" id="modal" hidden role="dialog" aria-modal="true" aria-label="Task detail">
+      <div class="x-sheet" id="sheet"></div>
+    </div>
+    <div class="x-drawer" id="vol-drawer" hidden role="dialog" aria-modal="true" aria-label="Add volunteer">
+      <div class="x-sheet">
+        <div class="x-sheet__top"><h2>Add volunteer</h2><button class="x-btn x-btn--ghost x-btn--sm" type="button" data-close-vol>Close</button></div>
+        <div class="x-form">
+          <label><span class="x-label">Name</span><input id="v-name" /></label>
+          <label><span class="x-label">Area</span><select id="v-area"></select></label>
+          <label><span class="x-label">Rating, 3.0 to 5.0</span><input id="v-rating" type="number" min="3" max="5" step="0.1" value="4.5" /></label>
+          <label><span class="x-label">Skills</span><input id="v-skills" placeholder="driving, first aid" /></label>
+          <label><span class="x-label">Available days</span><input id="v-days" placeholder="Mon, Sat" /></label>
+          <label><span class="x-label">Available slots</span><input id="v-slots" placeholder="Morning, Evening" /></label>
+        </div>
+        <div class="x-actions"><button class="x-btn x-btn--primary" type="button" id="add-vol">Add volunteer</button></div>
+        <p class="x-sub">Skills the matcher recognises: driving, first aid, teaching, cooking, logistics, Kannada, Hindi, computer, wheelchair assistance, heavy lifting.</p>
+      </div>
+    </div>
+    <div class="x-toasts" id="toasts" aria-live="polite"></div>
+
+    <script src="hark.js"></script>
+    <script>
+      /* ---------- data ---------- */
+      const CATEGORIES = ["Medical", "Food", "Education", "Disaster Relief", "Transport", "Translation", "Elderly Care", "Other"];
+      const CAT_DOT = { Medical: 7, Food: 3, Education: 1, "Disaster Relief": 6, Transport: 4, Translation: 5, "Elderly Care": 2 };
+      const URGENCIES = ["Critical", "High", "Medium", "Low"];
+      const SKILLS = ["driving", "first aid", "teaching", "cooking", "logistics", "Kannada", "Hindi", "computer", "wheelchair assistance", "heavy lifting"];
+      const AREAS = ["Jayanagar", "Koramangala", "HSR Layout", "Indiranagar", "Whitefield", "Malleshwaram", "BTM Layout", "JP Nagar", "Hebbal", "Marathahalli", "Bellandur", "Mahadevapura", "Yelahanka"];
+      const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const SLOTS = ["Morning", "Afternoon", "Evening"];
+      const STATUSES = ["Open", "Assigned", "In Progress", "Completed"];
+      const NEIGHBOURS = {
+        Jayanagar: ["JP Nagar", "BTM Layout", "Koramangala"],
+        Koramangala: ["BTM Layout", "HSR Layout", "Indiranagar", "Jayanagar", "Bellandur"],
+        "HSR Layout": ["BTM Layout", "Koramangala", "Marathahalli", "Bellandur"],
+        Indiranagar: ["Koramangala", "Marathahalli", "Whitefield"],
+        Whitefield: ["Marathahalli", "Indiranagar", "Mahadevapura"],
+        Malleshwaram: ["Hebbal", "Indiranagar"],
+        "BTM Layout": ["Jayanagar", "JP Nagar", "HSR Layout", "Koramangala"],
+        "JP Nagar": ["Jayanagar", "BTM Layout"],
+        Hebbal: ["Malleshwaram", "Marathahalli", "Yelahanka"],
+        Marathahalli: ["Whitefield", "HSR Layout", "Indiranagar", "Hebbal", "Bellandur", "Mahadevapura"],
+        Bellandur: ["HSR Layout", "Marathahalli", "Koramangala"],
+        Mahadevapura: ["Whitefield", "Marathahalli"],
+        Yelahanka: ["Hebbal"],
+      };
+
+      /* Flood risk, notes and common needs per area. Sources: BBMP/GBA flood-prone lists and news reports. */
+      const AREA_PROFILES = {
+        Bellandur: { floodRisk: "High", note: "Lake-edge; ORR and Sarjapur Road waterlogging repeatedly reported.", needs: ["Disaster Relief", "Transport", "Food"] },
+        Mahadevapura: { floodRisk: "High", note: "Zone with the largest share of BBMP's 2024 flood-prone list (58 spots).", needs: ["Disaster Relief", "Food", "Transport"] },
+        Marathahalli: { floodRisk: "High", note: "ORR / IT-corridor flooding cluster.", needs: ["Disaster Relief", "Transport"] },
+        Whitefield: { floodRisk: "High", note: "Repeated flooding in the Mahadevapura zone.", needs: ["Disaster Relief", "Transport"] },
+        "HSR Layout": { floodRisk: "High", note: "Repeatedly flooded locality, near the Agara / Bellandur lake system.", needs: ["Disaster Relief", "Food"] },
+        Koramangala: { floodRisk: "Medium-High", note: "Ejipura and the Sony signal stretch are listed as BBMP vulnerable points.", needs: ["Disaster Relief", "Food", "Education"] },
+        "BTM Layout": { floodRisk: "Medium", note: "Listed BBMP storm-water-drain vulnerable point; road waterlogging near Silk Board.", needs: ["Transport", "Medical"] },
+        Yelahanka: { floodRisk: "Medium", note: "Yelahanka zone has 11 flood-prone spots (BBMP 2024); some layouts flood near lakes.", needs: ["Disaster Relief", "Elderly Care"] },
+        Hebbal: { floodRisk: "Medium", note: "Lake-side and flyover underpass waterlogging.", needs: ["Transport", "Food"] },
+        Indiranagar: { floodRisk: "Low-Medium", note: "Occasional road waterlogging.", needs: ["Food", "Medical", "Translation"] },
+        Jayanagar: { floodRisk: "Low", note: "Old, planned, well-drained residential area with many senior citizens. Rain issues are mostly fallen trees and power cuts, not floods.", needs: ["Elderly Care", "Medical", "Food"] },
+        "JP Nagar": { floodRisk: "Low", note: "Residential, many families and seniors.", needs: ["Elderly Care", "Education", "Medical"] },
+        Malleshwaram: { floodRisk: "Low", note: "Old residential area with a large elderly population.", needs: ["Elderly Care", "Medical", "Education"] },
+      };
+      const FLOOD_WORDS = ["flood", "flooding", "flooded", "floods", "waterlogging", "waterlogged", "water-logging", "inundated", "submerged"];
+      const isFloodProne = (a) => ["High", "Medium-High", "Medium"].includes((AREA_PROFILES[a] || {}).floodRisk);
+      function nearbyFloodProne(area) {
+        const seen = new Set([area]), out = [];
+        let ring = [area];
+        while (ring.length && !out.length) {
+          const next = [];
+          ring.forEach((a) => (NEIGHBOURS[a] || []).forEach((n) => { if (!seen.has(n)) { seen.add(n); next.push(n); } }));
+          next.filter(isFloodProne).forEach((n) => out.push(n));
+          ring = next;
+        }
+        return out;
+      }
+
+      const CUSTOMERS = [
+        { id: "c1", name: "Shanthamma", area: "Jayanagar", password: "shanthamma-7302" },
+        { id: "c2", name: "Ravi Kumar", area: "HSR Layout", password: "ravi-5918" },
+        { id: "c3", name: "Fatima Begum", area: "Koramangala", password: "fatima-2647" },
+      ];
+      const VOL_PASSWORDS = ["ananya-4821", "mohammed-3157", "priya-6094", "karthik-2783", "sneha-9410", "arjun-1568",
+        "fatima-8236", "rahul-4705", "deepa-3391", "vikram-7624", "lakshmi-5082", "joseph-6849"];
+      const custById = (id) => CUSTOMERS.find((c) => c.id === id);
+      const custLabel = (c) => c.name + " (" + c.area + ")";
+
+      const VOL_SEED = [
+        ["Ananya Rao", "Jayanagar", ["first aid", "Kannada", "cooking"], ["Mon", "Wed", "Fri", "Sat"], ["Morning", "Evening"], 4.8],
+        ["Mohammed Irfan", "HSR Layout", ["driving", "logistics", "heavy lifting", "Hindi"], ["Mon", "Tue", "Wed", "Thu", "Fri"], ["Morning", "Afternoon", "Evening"], 4.6],
+        ["Priya Nair", "Koramangala", ["teaching", "computer", "Hindi"], ["Sat", "Sun"], ["Morning"], 4.9],
+        ["Karthik Gowda", "BTM Layout", ["driving", "wheelchair assistance", "Kannada"], ["Mon", "Tue", "Thu", "Sat"], ["Morning", "Afternoon"], 4.4],
+        ["Sneha Reddy", "Indiranagar", ["first aid", "teaching", "Kannada"], ["Tue", "Thu", "Sat"], ["Afternoon", "Evening"], 4.7],
+        ["Arjun Menon", "Marathahalli", ["logistics", "heavy lifting", "driving"], ["Wed", "Fri", "Sat", "Sun"], ["Afternoon", "Evening"], 4.1],
+        ["Fatima Sheikh", "Malleshwaram", ["cooking", "Hindi", "Kannada", "first aid"], ["Mon", "Tue", "Wed", "Sat"], ["Morning", "Afternoon"], 4.9],
+        ["Rahul Sharma", "Whitefield", ["computer", "teaching", "logistics"], ["Sat", "Sun"], ["Morning", "Afternoon"], 3.9],
+        ["Deepa Kulkarni", "JP Nagar", ["first aid", "wheelchair assistance", "cooking"], ["Mon", "Thu", "Fri", "Sun"], ["Morning", "Evening"], 4.5],
+        ["Vikram Shetty", "Hebbal", ["driving", "heavy lifting", "logistics", "Kannada"], ["Tue", "Wed", "Thu", "Sun"], ["Morning", "Afternoon", "Evening"], 4.0],
+        ["Lakshmi Iyer", "Jayanagar", ["teaching", "computer", "Kannada", "Hindi"], ["Mon", "Wed", "Sat"], ["Afternoon", "Evening"], 5.0],
+        ["Joseph D'Souza", "Koramangala", ["driving", "first aid", "logistics"], ["Tue", "Fri", "Sat", "Sun"], ["Morning", "Evening"], 4.3],
+      ];
+
+      const state = { vols: [], tasks: [], notifs: [], user: null, tab: "new", draft: null, seq: 0, openTask: null, loginRole: "admin" };
+
+      const initials = (n) => n.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+      const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const uid = (p) => p + ++state.seq;
+      const now = () => new Date();
+      const stamp = (d) => d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+
+      state.vols = VOL_SEED.map(([name, area, skills, days, slots, rating], i) => ({
+        id: uid("v"), name, area, skills, days, slots, rating, nRatings: 6 + ((i * 5) % 17), feedback: [], password: VOL_PASSWORDS[i],
+      }));
+      const volById = (id) => state.vols.find((v) => v.id === id);
+      const activeLoad = (vid) => state.tasks.filter((t) => t.status !== "Completed" && t.assigned.includes(vid)).length;
+      const shortTitle = (t) => t.short || (t.title.length > 40 ? t.title.slice(0, 40).replace(/\s+\S*$/, "") + "…" : t.title);
+      const when = (t) => t.day + " " + t.slot.toLowerCase();
+      const respOf = (t, vid) => (t.resp && t.resp[vid]) || "accepted";
+      const firstName = (v) => v.name.split(/\s+/)[0];
+      const acceptedText = (t, v) => firstName(v) + " has accepted your request ‘" + shortTitle(t) + "’.";
+      const respPill = (t, v, named) => { const r = respOf(t, v.id); return '<span class="x-resp" data-r="' + r + '">' + (named ? esc(firstName(v)) + " · " : "") + (r === "awaiting" ? "Awaiting" : "Accepted") + "</span>"; };
+
+      /* ---------- notifications (in-app only) ---------- */
+      const userKey = () => (!state.user ? "" : state.user.role === "admin" ? "admin" : state.user.id);
+      function notify(to, text, taskId, opts) {
+        const o = opts || {};
+        const n = { id: uid("n"), to, text, task: taskId || null, at: o.at || now(), read: !!o.read };
+        state.notifs.push(n);
+        if (!o.silent && state.user && to === userKey()) { toast(text); renderBell(); }
+        return n;
+      }
+      function notifyStatus(t, status, opts) {
+        const s = "‘" + shortTitle(t) + "’";
+        const names = t.assigned.map(volById).filter(Boolean).map((v) => v.name);
+        const out = [];
+        if (status === "In Progress" && t.customer) out.push(notify(t.customer, (names.join(" and ") || "Your volunteer") + " started on your request " + s + ".", t.id, opts));
+        if (status === "Completed" && t.customer) out.push(notify(t.customer, "Your request " + s + " is completed. Rate this help when you're ready.", t.id, opts));
+        if (status !== "Open" && status !== "Assigned") notify("admin", s + " moved to " + status + ".", t.id, Object.assign({ silent: true, read: userKey() === "admin" }, opts));
+        return out;
+      }
+      function notifyAssigned(t, v, opts) {
+        const s = "‘" + shortTitle(t) + "’";
+        const out = [notify(v.id, "You've been assigned to " + s + " in " + t.area + ". Expected: " + when(t) + ".", t.id, opts)];
+        if (t.customer) out.push(notify(t.customer, v.name + " has been proposed for your request " + s + " and is confirming. You'll get a confirmation once they accept.", t.id, opts));
+        return out;
+      }
+
+      function seedTask(title, cat, urg, area, day, slot, need, ben, skills, status, assignedNames, raw, extra) {
+        const x = extra || {};
+        const t = {
+          id: uid("t"), title, short: x.short, category: cat, urgency: urg, area, day, slot,
+          needed: need, beneficiaries: ben, skills, status, customer: x.cust || null, feedback: null,
+          assigned: assignedNames.map((n) => (state.vols.find((v) => v.name === n) || {}).id).filter(Boolean),
+          raw: raw || title, log: [], resp: {}, declinedBy: [],
+        };
+        t.assigned.forEach((id) => (t.resp[id] = x.awaiting ? "awaiting" : "accepted"));
+        const t0 = new Date(now() - 1000 * 60 * 60 * (x.ago || 30));
+        const quiet = { silent: true, read: true };
+        t.log.push({ at: t0, text: "Task created from an intake message." });
+        const sent = [];
+        if (t.assigned.length) {
+          const at = new Date(+t0 + 36e5);
+          t.log.push({ at, text: "Assigned " + t.assigned.map((id) => volById(id).name).join(", ") + "." });
+          t.assigned.forEach((id) => sent.push(...notifyAssigned(t, volById(id), Object.assign({ at }, quiet))));
+          if (!x.awaiting) t.assigned.forEach((id) => {
+            t.log.push({ at, text: volById(id).name + " accepted." });
+            if (t.customer) sent.push(notify(t.customer, acceptedText(t, volById(id)), t.id, Object.assign({ at }, quiet)));
+          });
+        }
+        if (status === "In Progress" || status === "Completed") {
+          const at = new Date(+t0 + 72e5);
+          t.log.push({ at, text: "Moved to In Progress." });
+          sent.push(...notifyStatus(t, "In Progress", Object.assign({ at }, quiet)));
+        }
+        if (status === "Completed") {
+          const at = new Date(+t0 + 108e5);
+          t.log.push({ at, text: "Moved to Completed." });
+          sent.push(...notifyStatus(t, "Completed", Object.assign({ at }, quiet)));
+        }
+        const last = sent.filter((n) => n.to === t.customer).pop();
+        if (last && !x.fb) last.read = false;
+        if (status === "Assigned") sent.filter((n) => n.to !== t.customer).forEach((n) => (n.read = false));
+        if (x.fb) {
+          const at = new Date(+t0 + 144e5);
+          t.feedback = { stars: x.fb[0], comment: x.fb[1], at };
+          t.log.push({ at, text: "Feedback: " + x.fb[0] + " stars." });
+          t.assigned.forEach((id) => volById(id).feedback.push({ stars: x.fb[0], comment: x.fb[1], task: t.id, at }));
+        }
+        state.tasks.push(t);
+        return t;
+      }
+
+      seedTask("Insulin and groceries pickup for Mrs. Shanthamma", "Medical", "Critical", "Jayanagar", "Mon", "Evening", 1, 1, ["driving", "first aid"], "Open", [], "Urgent: elderly lady in Jayanagar needs insulin and groceries picked up today evening.", { cust: "c1", short: "Insulin pickup", ago: 3 });
+      seedTask("Flood relief food packets and drinking water", "Disaster Relief", "Critical", "HSR Layout", "Tue", "Morning", 5, 40, ["logistics", "heavy lifting", "cooking"], "Assigned", ["Mohammed Irfan", "Arjun Menon"], "Flooding near HSR Layout, families need food packets and drinking water ASAP, about 40 people.", { cust: "c2", short: "Flood relief packets", ago: 8 });
+      seedTask("Saturday computer class for 20 kids", "Education", "Medium", "Koramangala", "Sat", "Morning", 5, 20, ["teaching", "computer"], "Assigned", ["Priya Nair", "Rahul Sharma"], "Need 5 volunteers to teach computer skills to kids at Koramangala community centre every Saturday morning.", { cust: "c3", short: "Computer class", ago: 20 });
+      seedTask("Wheelchair transport to Indiranagar clinic", "Transport", "High", "Indiranagar", "Mon", "Morning", 1, 3, ["driving", "wheelchair assistance"], "In Progress", ["Karthik Gowda"], "Need a driver to take 3 wheelchair users to an Indiranagar clinic on Monday at 10am.", { cust: "c3", short: "Wheelchair ride", ago: 26 });
+      seedTask("Hot meals for night shelter", "Food", "High", "Malleshwaram", "Wed", "Evening", 2, 60, ["cooking", "logistics"], "In Progress", ["Fatima Sheikh"], "Night shelter in Malleshwaram needs hot dinner for 60 people on Wednesday evening.", { cust: "c1", short: "Shelter meals", ago: 30 });
+      seedTask("Ration kit delivery for two families", "Food", "Medium", "Koramangala", "Fri", "Evening", 1, 8, ["driving", "logistics"], "Completed", ["Joseph D'Souza"], "Two families near Ejipura, Koramangala need ration kits delivered on Friday evening, 8 people.", { cust: "c3", short: "Ration kits", ago: 40 });
+      seedTask("Hindi interpreter for hospital paperwork", "Translation", "Low", "Whitefield", "Thu", "Afternoon", 1, 2, ["Hindi"], "Completed", ["Rahul Sharma"], "Migrant family in Whitefield needs Hindi help with hospital paperwork on Thursday afternoon.", { cust: "c2", short: "Hindi interpreter", ago: 60, fb: [5, "Rahul stayed two hours and explained every form. Very patient."] });
+      seedTask("Weekly medicines and BP check", "Medical", "Medium", "Jayanagar", "Thu", "Morning", 1, 1, ["first aid"], "Completed", ["Deepa Kulkarni"], "Elderly lady in Jayanagar needs her weekly medicines delivered and a BP check on Thursday morning.", { cust: "c1", short: "Medicines and BP check", ago: 80, fb: [4, "Came on time and called ahead. Kind and careful."] });
+      seedTask("Home-cooked lunch for an elderly couple", "Elderly Care", "High", "Jayanagar", "Wed", "Morning", 1, 2, ["cooking", "Kannada"], "Assigned", ["Ananya Rao"], "Elderly couple in Jayanagar need a home-cooked lunch and a Kannada-speaking helper on Wednesday morning.", { cust: "c1", short: "Lunch for elderly couple", ago: 2, awaiting: true });
+      (function seedReview() {
+        const p = seedTask("Flooding on our road, please help", "Disaster Relief", "Critical", "Jayanagar", "Sat", "Morning", 1, 1, ["logistics"], "Pending review", [], "Flooding on our road in Jayanagar, please help", { cust: "c1", short: "Flooding on our road", ago: 1 });
+        p.log = [{ at: new Date(now() - 36e5), text: "Request submitted by Shanthamma." }];
+        notify("admin", "New request awaiting review: ‘" + shortTitle(p) + "’ from Shanthamma in Jayanagar.", p.id, { silent: true, at: p.log[0].at });
+        const r = seedTask("Test test", "Other", "Low", "HSR Layout", "Sat", "Morning", 1, 1, [], "Rejected", [], "test test", { cust: "c2", ago: 50 });
+        const t0 = new Date(now() - 50 * 36e5), t1 = new Date(+t0 + 36e5);
+        r.noArea = true; r.reason = "Spam / test"; r.rejectNote = "";
+        r.log = [{ at: t0, text: "Request submitted by Ravi Kumar." }, { at: t1, text: "Rejected as invalid: Spam / test." }];
+        notify("admin", "New request awaiting review: ‘Test test’ from Ravi Kumar in HSR Layout.", r.id, { silent: true, read: true, at: t0 });
+        notify("c2", "Your request ‘Test test’ couldn't be accepted: Spam / test.", r.id, { silent: true, read: true, at: t1 });
+      })();
+
+      /* ---------- parser ---------- */
+      const CAT_WORDS = {
+        Medical: ["insulin", "medicine", "medicines", "medical", "hospital", "clinic", "doctor", "injection", "pharmacy", "blood", "ambulance", "dialysis"],
+        Food: ["food", "meal", "meals", "groceries", "grocery", "ration", "hunger", "tiffin", "dinner", "lunch", "food packets", "water"],
+        Education: ["teach", "teaching", "tuition", "class", "classes", "school", "kids", "children", "students", "homework", "coaching", "computer skills"],
+        "Disaster Relief": ["flood", "flooding", "flooded", "waterlogging", "waterlogged", "inundated", "relief", "rescue", "disaster", "shelter", "landslide", "fire", "evacuate", "evacuation"],
+        Transport: ["driver", "drive", "transport", "pickup", "pick up", "drop", "vehicle", "ride", "van", "ferry", "wheelchair users"],
+        Translation: ["translate", "translation", "interpreter", "interpret", "kannada", "hindi", "language"],
+        "Elderly Care": ["elderly", "senior", "old age", "grandmother", "grandfather", "aged", "ammamma", "bedridden"],
+      };
+      const SKILL_WORDS = {
+        driving: ["driver", "drive", "driving", "vehicle", "cab", "van", "pickup", "pick up", "picked up", "drop", "transport"],
+        "first aid": ["first aid", "medicine", "insulin", "injection", "wound", "nurse", "medical", "blood pressure", "dressing"],
+        teaching: ["teach", "teaching", "tuition", "class", "classes", "coaching", "mentor", "homework"],
+        cooking: ["cook", "cooking", "meal", "meals", "food packets", "kitchen", "tiffin", "dinner", "lunch"],
+        logistics: ["distribute", "distribution", "supplies", "packets", "relief", "coordinate", "stock", "logistics", "ration", "water", "groceries", "deliver"],
+        Kannada: ["kannada"],
+        Hindi: ["hindi"],
+        computer: ["computer", "laptop", "digital", "typing", "coding", "internet"],
+        "wheelchair assistance": ["wheelchair", "wheel chair", "mobility", "stretcher", "bedridden"],
+        "heavy lifting": ["lifting", "heavy", "carry", "load", "unload", "shift", "sacks", "packets"],
+      };
+      const URG_WORDS = {
+        Critical: ["urgent", "urgently", "asap", "emergency", "immediately", "critical", "flood", "flooding", "rescue", "right now", "life"],
+        High: ["today", "tonight", "soon", "priority", "tomorrow", "serious", "needed quickly"],
+        Medium: ["this week", "weekly", "every", "regular", "ongoing", "next week"],
+      };
+      const DAY_WORDS = {
+        Mon: ["monday"], Tue: ["tuesday"], Wed: ["wednesday"], Thu: ["thursday"],
+        Fri: ["friday"], Sat: ["saturday"], Sun: ["sunday"],
+      };
+      const CAT_WEIGHT = { "Disaster Relief": 2, "Elderly Care": 1.5, Transport: 1.2 };
+      const word = (text, w) => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(text);
+      const has = (text, words) => words.some((w) => word(text, w));
+
+      function parse(input) {
+        const text = " " + input.toLowerCase().replace(/\s+/g, " ") + " ";
+        let category = "Other", best = 0;
+        for (const c of CATEGORIES) {
+          if (!CAT_WORDS[c]) continue;
+          const hits = CAT_WORDS[c].filter((w) => word(text, w)).length * (CAT_WEIGHT[c] || 1);
+          if (hits > best) { best = hits; category = c; }
+        }
+        const skills = SKILLS.filter((s) => has(text, SKILL_WORDS[s]));
+        const area = (AREAS.find((a) => text.includes(a.toLowerCase())) ||
+          (/\bhsr\b|\bagara\b/.test(text) ? "HSR Layout" : /\bbtm\b|silk board/.test(text) ? "BTM Layout" : /\bj\.?\s?p\.? nagar/.test(text) ? "JP Nagar" :
+            /\bejipura\b|sony signal/.test(text) ? "Koramangala" : /sarjapur/.test(text) ? "Bellandur" : /\bk\.?\s?r\.? puram\b|\bitpl\b/.test(text) ? "Mahadevapura" : ""));
+        const flood = has(text, FLOOD_WORDS);
+        let day = "";
+        for (const d of DAYS) if (has(text, DAY_WORDS[d])) { day = d; break; }
+        if (!day && /\btoday\b|\btonight\b|\basap\b|\bimmediately\b|\bnow\b/.test(text)) day = DAYS[(now().getDay() + 6) % 7];
+        if (!day && /\btomorrow\b/.test(text)) day = DAYS[now().getDay() % 7];
+        let urgency = day ? "Medium" : "Low";
+        if (has(text, URG_WORDS.Critical)) urgency = "Critical";
+        else if (has(text, URG_WORDS.High)) urgency = "High";
+        else if (has(text, URG_WORDS.Medium)) urgency = "Medium";
+        let slot = "";
+        if (/morning|breakfast|\b([6-9]|1[01])(:\d\d)?\s*(am|a\.m)/.test(text)) slot = "Morning";
+        else if (/evening|night|dinner|\b([5-9])(:\d\d)?\s*(pm|p\.m)/.test(text)) slot = "Evening";
+        else if (/afternoon|noon|lunch|\b(12|[1-4])(:\d\d)?\s*(pm|p\.m)/.test(text)) slot = "Afternoon";
+        const volMatch = text.match(/(\d+)\s*(?:more\s*)?(?:volunteers?|people to|helpers?|drivers?|teachers?)/);
+        let needed = volMatch ? parseInt(volMatch[1], 10) : 1;
+        const benMatch = text.match(/(\d+)\s*(?:[a-z]+\s+)?(?:people|persons|families|kids|children|students|users|members|residents|patients|seniors)\b/);
+        let beneficiaries = benMatch ? parseInt(benMatch[1], 10) : 1;
+        if (volMatch && benMatch && volMatch[1] === benMatch[1] && volMatch.index === benMatch.index) beneficiaries = 1;
+        if (!slot && day) { const h = now().getHours(); slot = h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening"; }
+        let words = input.trim().replace(/\s+/g, " ").replace(/^(urgent|urgently|asap|emergency)\s*[:,!-]\s*/i, "").replace(/^(we\s+)?(need|needs|require|looking for)\s+/i, "");
+        words = words.split(/[.;]/)[0];
+        if (words.length > 64) words = words.slice(0, 64).replace(/\s+\S*$/, "") + "…";
+        const title = words.charAt(0).toUpperCase() + words.slice(1) || "Untitled request";
+        if (!volMatch && beneficiaries >= 20) needed = Math.min(6, Math.ceil(beneficiaries / 10));
+        if (!skills.length) skills.push(...({ Medical: ["first aid"], Food: ["cooking"], Education: ["teaching"], "Disaster Relief": ["logistics"], Transport: ["driving"] }[category] || []));
+        return {
+          title, category, urgency, area: area || "", day: day || "Sat", slot: slot || "Morning",
+          found: { area: !!area, day: !!day, slot: !!slot }, flood,
+          needed: Math.max(1, needed), beneficiaries: Math.max(1, beneficiaries), skills, raw: input.trim(),
+        };
+      }
+
+      /* ---------- matching ---------- */
+      function score(vol, task) {
+        const load = activeLoad(vol.id);
+        if (load >= 3) return null;
+        const need = task.skills.length ? task.skills : [];
+        const hit = need.filter((s) => vol.skills.includes(s));
+        const skillPart = need.length ? (hit.length / need.length) * 40 : 28;
+        const dayOk = vol.days.includes(task.day), slotOk = vol.slots.includes(task.slot);
+        const availPart = (dayOk ? 15 : 0) + (slotOk ? 10 : 0);
+        const near = (NEIGHBOURS[task.area] || []).includes(vol.area);
+        const proxPart = vol.area === task.area ? 20 : near ? 10 : 0;
+        const workPart = [10, 7, 3][load] ?? 0;
+        const ratePart = ((vol.rating - 3) / 2) * 5;
+        const total = Math.round(skillPart + availPart + proxPart + workPart + ratePart);
+        const why = [];
+        why.push(hit.length ? "has " + hit.join(" + ") : "no listed skill overlap");
+        why.push(dayOk && slotOk ? "free " + task.day + " " + task.slot.toLowerCase() : dayOk ? "free " + task.day + ", other slot" : slotOk ? task.slot.toLowerCase() + "s only" : "needs a schedule swap");
+        why.push(vol.area === task.area ? "in " + task.area : near ? "next door in " + vol.area : "across town in " + vol.area);
+        if (vol.area === task.area && (AREA_PROFILES[task.area] || {}).floodRisk === "High") why.push("knows the local flood routes");
+        why.push(load === 0 ? "no active task" : load + " active");
+        return { vol, total: Math.max(0, Math.min(100, total)), hit, load, why: why.join(" · ") };
+      }
+
+      function matches(task) {
+        return state.vols
+          .filter((v) => !task.assigned.includes(v.id) && !(task.declinedBy || []).includes(v.id))
+          .map((v) => score(v, task))
+          .filter(Boolean)
+          .sort((a, b) => b.total - a.total || b.vol.rating - a.vol.rating)
+          .slice(0, 5);
+      }
+
+      /* ---------- ui helpers ---------- */
+      function toast(msg, ms) {
+        const el = document.createElement("div");
+        el.className = "x-toast";
+        el.textContent = msg;
+        document.getElementById("toasts").appendChild(el);
+        setTimeout(() => el.remove(), ms || 2600);
+      }
+      const REVIEW = ["Pending review", "Rejected"];
+      const REASONS = ["Duplicate", "Not enough detail", "Outside service area", "Not a community need", "Spam / test", "Other"];
+      function flags(t) {
+        const text = (t.raw || t.title || "").trim(), f = [];
+        if (text.length < 15) f.push("Very short");
+        if (t.noArea) f.push("No area detected");
+        if (has(" " + text.toLowerCase() + " ", FLOOD_WORDS) && (AREA_PROFILES[t.area] || {}).floodRisk === "Low") f.push("Flood in low-risk area");
+        return f;
+      }
+      const flagPills = (t) => flags(t).map((x) => '<span class="x-flag">' + esc(x) + "</span>").join("");
+      const statusLabel = (t) => (t.status === "Pending review" && state.user && state.user.role === "customer" ? "Under review" : t.status);
+      function approve(id) {
+        const t = state.tasks.find((x) => x.id === id);
+        if (!t || t.status !== "Pending review" || state.user.role !== "admin") return;
+        t.status = "Open";
+        logTo(t, "Approved by admin. Moved to Open.");
+        if (t.customer) notify(t.customer, "Your request ‘" + shortTitle(t) + "’ has been approved and we're finding a volunteer.", t.id);
+        toast("Approved · now Open for matching");
+        refresh();
+      }
+      function reject(id) {
+        const t = state.tasks.find((x) => x.id === id);
+        if (!t || t.status !== "Pending review" || state.user.role !== "admin") return;
+        const reason = document.getElementById("rej-reason").value, note = document.getElementById("rej-note").value.trim();
+        t.status = "Rejected"; t.reason = reason; t.rejectNote = note;
+        logTo(t, "Rejected as invalid: " + reason + (note ? " · " + note : "") + ".");
+        if (t.customer) notify(t.customer, "Your request ‘" + shortTitle(t) + "’ couldn't be accepted: " + reason + ".", t.id);
+        toast("Rejected · " + reason);
+        refresh();
+      }
+      function genPassword(name) {
+        const first = (name.split(/\s+/)[0] || "").toLowerCase().replace(/[^a-z]/g, "") || "volunteer";
+        const taken = new Set(state.vols.concat(CUSTOMERS).map((a) => a.password).concat(["admin123"]));
+        let p;
+        do { p = first + "-" + (1000 + Math.floor(Math.random() * 9000)); } while (taken.has(p));
+        return p;
+      }
+      function fill(sel, items, extra) {
+        sel.innerHTML = (extra ? '<option value="">' + extra + "</option>" : "") +
+          items.map((i) => '<option value="' + esc(i) + '">' + esc(i) + "</option>").join("");
+      }
+      function badge(u) { return '<span class="x-urg" data-u="' + esc(u) + '">' + esc(u) + "</span>"; }
+      function cat(c) { return '<span class="x-cat"' + (CAT_DOT[c] ? ' style="--c: var(--chart-' + CAT_DOT[c] + ')"' : "") + ">" + esc(c) + "</span>"; }
+      function av(v, big) { return '<span class="x-av' + (big ? " x-av--lg" : "") + '" title="' + esc(v.name) + '">' + esc(initials(v.name)) + "</span>"; }
+
+      function stars(n) {
+        const r = Math.round(n);
+        return '<span class="x-stars" aria-label="' + n + ' of 5 stars">' + "★".repeat(r) + "<i>" + "★".repeat(5 - r) + "</i></span>";
+      }
+      function renderTiles() {
+        const u = state.user;
+        if (!u) return;
+        const list = visibleTasks();
+        const c = (s) => list.filter((t) => t.status === s).length;
+        const open = c("Open"), assigned = c("Assigned") + c("In Progress"), done = c("Completed");
+        let tiles;
+        if (u.role === "admin") {
+          const fb = state.tasks.filter((t) => t.feedback);
+          const avg = fb.length ? (fb.reduce((s, t) => s + t.feedback.stars, 0) / fb.length).toFixed(1) + " ★" : "—";
+          tiles = [["Pending review", c("Pending review")], ["Open", open], ["Assigned", assigned], ["Completed", done], ["Volunteers", state.vols.length], ["Avg feedback", avg]];
+        } else if (u.role === "volunteer") {
+          const v = volById(u.id);
+          tiles = [["Assigned", c("Assigned")], ["In progress", c("In Progress")], ["Completed", done], ["My rating", v.rating.toFixed(1) + " ★"]];
+        } else {
+          tiles = [["Open", open + c("Pending review")], ["Assigned", assigned], ["Completed", done], ["To rate", list.filter((t) => t.status === "Completed" && !t.feedback).length]];
+        }
+        document.getElementById("tiles").innerHTML =
+          tiles.map(([l, n]) => "<div><b>" + n + '</b><span class="x-label">' + l + "</span></div>").join("");
+      }
+      function visibleTasks() {
+        const u = state.user;
+        if (!u) return [];
+        if (u.role === "volunteer") return state.tasks.filter((t) => t.assigned.includes(u.id));
+        if (u.role === "customer") return state.tasks.filter((t) => t.customer === u.id);
+        return state.tasks;
+      }
+      function canSee(t) { return visibleTasks().includes(t); }
+
+      /* ---------- bell ---------- */
+      function myNotifs() { const k = userKey(); return state.notifs.filter((n) => n.to === k).sort((a, b) => b.at - a.at); }
+      function renderBell() {
+        const list = myNotifs(), unread = list.filter((n) => !n.read).length;
+        document.getElementById("bell-n").textContent = unread ? String(unread) : "";
+        document.getElementById("bell").setAttribute("aria-label", "Notifications" + (unread ? ", " + unread + " unread" : ""));
+        document.getElementById("notif-list").innerHTML = list.length ? list.map((n) => {
+          const t = n.task && state.tasks.find((x) => x.id === n.task);
+          return '<li class="' + (n.read ? "" : "is-unread") + '"' + (t && canSee(t) ? ' data-open="' + t.id + '"' : "") + "><time>" + stamp(n.at) + "</time>" + esc(n.text) + "</li>";
+        }).join("") : '<li class="x-meta">No notifications yet.</li>';
+      }
+      function toggleBell(force) {
+        const pop = document.getElementById("notif-pop");
+        const open = force === undefined ? pop.hidden : force;
+        pop.hidden = !open;
+        document.getElementById("bell").setAttribute("aria-expanded", String(open));
+        if (open) renderBell();
+      }
+      function markAllRead() { myNotifs().forEach((n) => (n.read = true)); renderBell(); }
+
+      /* ---------- board ---------- */
+      const NEXT = { Open: "Mark assigned", Assigned: "Start", "In Progress": "Complete" };
+      const GROUPS = [
+        { key: "pending", label: "Pending review", statuses: ["Pending review"], admin: true },
+        { key: "open", label: "Open", statuses: ["Open"] },
+        { key: "active", label: "Assigned / In Progress", statuses: ["Assigned", "In Progress"] },
+        { key: "done", label: "Completed", statuses: ["Completed"] },
+      ];
+      function nextLabel(t) {
+        const r = state.user && state.user.role;
+        if (r === "admin") return NEXT[t.status];
+        if (r === "volunteer" && t.status !== "Open" && respOf(t, state.user.id) === "accepted") return NEXT[t.status];
+        return "";
+      }
+      function renderGroups(el, list, admin) {
+        const rank = (t) => URGENCIES.indexOf(t.urgency) + (t.status === "Assigned" ? 0.5 : 0);
+        el.classList.toggle("x-board--4", !!admin);
+        el.innerHTML = GROUPS.filter((g) => admin || !g.admin).map((g) => {
+          const st = g.key === "open" && !admin ? ["Open", "Pending review"] : g.statuses;
+          const items = list.filter((t) => st.includes(t.status)).sort((a, b) => rank(a) - rank(b));
+          return '<section class="x-col" data-group="' + g.key + '" aria-label="' + g.label + '"><h3><span class="x-label">' + g.label + '</span><span class="x-badge" aria-label="' + items.length + ' tasks">' + items.length + "</span></h3>" +
+            (items.length ? items.map(card).join("") : '<p class="x-empty">Nothing here.</p>') + "</section>";
+        }).join("");
+      }
+      function renderBoard() {
+        const q = document.getElementById("q-task").value.trim().toLowerCase();
+        const fc = document.getElementById("q-cat").value, fu = document.getElementById("q-urg").value;
+        const shown = state.tasks.filter((t) =>
+          (!fc || t.category === fc) && (!fu || t.urgency === fu) &&
+          (!q || [t.title, t.area, t.category, t.raw, t.skills.join(" ")].join(" ").toLowerCase().includes(q)));
+        renderGroups(document.getElementById("board"), shown, true);
+        const rej = shown.filter((t) => t.status === "Rejected");
+        document.getElementById("rej-sum").textContent = "Rejected (" + rej.length + ")";
+        document.getElementById("rej-list").innerHTML = rej.length ? rej.map(card).join("") : '<p class="x-empty">Nothing rejected.</p>';
+      }
+      function card(t) {
+        const vs = t.assigned.map(volById).filter(Boolean);
+        const role = state.user ? state.user.role : "admin";
+        const nl = nextLabel(t);
+        const rejected = t.status === "Rejected";
+        const foot = role === "customer"
+          ? (t.status === "Completed" && !t.feedback ? '<button class="x-btn x-btn--ghost x-btn--sm" type="button" data-open="' + t.id + '">Rate this help →</button>' : "")
+          : t.status === "Pending review" ? '<button class="x-btn x-btn--ghost x-btn--sm" type="button" data-open="' + t.id + '">Review →</button>'
+          : nl ? '<button class="x-btn x-btn--ghost x-btn--sm" type="button" data-advance="' + t.id + '">' + nl + " →</button>" : "";
+        return '<div class="x-task" role="button" tabindex="0" data-open="' + t.id + '" aria-label="Open ' + esc(t.title) + '">' +
+          '<div class="x-task__title"><b>' + esc(t.title) + '</b><span class="x-meta">' + esc(t.area) + " · " + esc(when(t)) + "</span></div>" +
+          '<div class="x-row">' + badge(t.urgency) + cat(t.category) + (["Assigned", "In Progress", "Pending review"].includes(t.status) ? '<span class="x-st" data-s="' + t.status + '">' + statusLabel(t) + "</span>" : "") + (rejected ? '<span class="x-rej">Rejected</span>' : "") + "</div>" +
+          (role === "admin" && t.status === "Pending review" && flags(t).length ? '<div class="x-row">' + flagPills(t) + "</div>" : "") +
+          (rejected ? '<span class="x-meta">Reason: ' + esc(t.reason || "Not given") + (t.rejectNote ? " · " + esc(t.rejectNote) : "") + "</span>" : "") +
+          '<div class="x-row x-row--between"><div class="x-avs">' + (vs.length ? vs.map((v) => av(v)).join("") : '<span class="x-meta">Unassigned</span>') +
+          '</div><span class="x-count">' + vs.length + "/" + t.needed + "</span></div>" +
+          (role === "admin" && vs.length && t.status !== "Completed" ? '<div class="x-row">' + vs.map((v) => respPill(t, v, true)).join("") + "</div>" : "") +
+          (role === "admin" && t.customer ? '<span class="x-meta">For ' + esc(custLabel(custById(t.customer))) + "</span>" : "") +
+          (t.feedback ? '<div class="x-fb">' + stars(t.feedback.stars) + (t.feedback.comment ? "<span>“" + esc(t.feedback.comment) + "”</span>" : "") + "</div>" : "") +
+          foot + "</div>";
+      }
+
+      function logTo(t, text) { t.log.push({ at: now(), text }); }
+      function advance(id) {
+        const t = state.tasks.find((x) => x.id === id);
+        if (!t || REVIEW.includes(t.status)) return;
+        const role = state.user && state.user.role;
+        if (role === "customer" || (role === "volunteer" && (!t.assigned.includes(state.user.id) || respOf(t, state.user.id) !== "accepted"))) return;
+        if (t.status === "Open" && !t.assigned.length) { toast("Assign a volunteer first"); openTask(id); return; }
+        const next = STATUSES[STATUSES.indexOf(t.status) + 1];
+        if (next) setStatus(t, next);
+      }
+      function setStatus(t, next) {
+        if (!t || t.status === next || REVIEW.includes(t.status)) return;
+        const role = state.user && state.user.role;
+        if (role === "customer") return;
+        if (role === "volunteer" && (!["In Progress", "Completed"].includes(next) || respOf(t, state.user.id) !== "accepted")) return;
+        t.status = next;
+        logTo(t, "Moved to " + next + (role === "volunteer" ? " by " + state.user.name : "") + ".");
+        toast("“" + t.title.slice(0, 40) + "” → " + next);
+        notifyStatus(t, next);
+        refresh();
+      }
+      function submitFeedback(tid, n, comment) {
+        const t = state.tasks.find((x) => x.id === tid);
+        if (!t || t.feedback || t.status !== "Completed") return;
+        if (!(n >= 1 && n <= 5)) { toast("Pick 1 to 5 stars first"); return; }
+        const at = now();
+        t.feedback = { stars: n, comment: comment.trim(), at };
+        logTo(t, "Feedback: " + n + " stars" + (t.feedback.comment ? " · “" + t.feedback.comment + "”" : "") + ".");
+        t.assigned.map(volById).filter(Boolean).forEach((v) => {
+          v.rating = Math.min(5, (v.rating * v.nRatings + n) / (v.nRatings + 1));
+          v.nRatings += 1;
+          v.feedback.push({ stars: n, comment: t.feedback.comment, task: t.id, at });
+          notify(v.id, "New " + n + "-star feedback on ‘" + shortTitle(t) + "’.", t.id);
+        });
+        notify("admin", (custById(t.customer) || { name: "A customer" }).name + " rated ‘" + shortTitle(t) + "’ " + n + " stars.", t.id);
+        toast("Thanks, your feedback is saved");
+        refresh();
+      }
+      function assign(tid, vid) {
+        const t = state.tasks.find((x) => x.id === tid), v = volById(vid);
+        if (!t || !v || t.assigned.includes(vid)) return;
+        if (REVIEW.includes(t.status)) { toast("Approve the request before assigning"); return; }
+        if (activeLoad(vid) >= 3) { toast(v.name + " already has 3 active tasks"); return; }
+        t.assigned.push(vid);
+        t.resp = t.resp || {}; t.resp[vid] = "awaiting";
+        logTo(t, "Assigned " + v.name + " · awaiting response.");
+        if (t.status === "Open") { t.status = "Assigned"; logTo(t, "Moved to Assigned."); }
+        toast(v.name + " assigned · " + t.assigned.length + "/" + t.needed);
+        notifyAssigned(t, v);
+        refresh();
+      }
+      function unassign(tid, vid) {
+        const t = state.tasks.find((x) => x.id === tid), v = volById(vid);
+        t.assigned = t.assigned.filter((x) => x !== vid);
+        if (t.resp) delete t.resp[vid];
+        logTo(t, "Unassigned " + v.name + ".");
+        if (!t.assigned.length && t.status === "Assigned") { t.status = "Open"; logTo(t, "Back to Open."); }
+        toast(v.name + " removed from task");
+        refresh();
+      }
+      function respond(tid, yes, reason) {
+        const t = state.tasks.find((x) => x.id === tid), u = state.user;
+        if (!t || !u || u.role !== "volunteer" || !t.assigned.includes(u.id) || respOf(t, u.id) !== "awaiting") return;
+        const v = volById(u.id), s = "‘" + shortTitle(t) + "’";
+        if (yes) {
+          t.resp[u.id] = "accepted";
+          logTo(t, v.name + " accepted.");
+          if (t.customer) notify(t.customer, acceptedText(t, v), t.id);
+          notify("admin", v.name + " accepted " + s + ".", t.id);
+          toast("Accepted · start it when you head out");
+        } else {
+          const why = (reason || "").trim();
+          t.assigned = t.assigned.filter((x) => x !== u.id);
+          delete t.resp[u.id];
+          t.declinedBy = (t.declinedBy || []).concat(u.id);
+          logTo(t, v.name + " declined" + (why ? ": " + why : "") + ".");
+          if (!t.assigned.length && ["Assigned", "In Progress"].includes(t.status)) { t.status = "Open"; logTo(t, "Back to Open."); }
+          notify("admin", v.name + " declined " + s + ". Reason: " + (why || "not given") + "." + (t.status === "Open" ? " It's back to Open." : ""), t.id);
+          if (t.customer) notify(t.customer, "We're finding another volunteer for " + s + ".", t.id);
+          if (state.openTask === tid) closeTask();
+          toast("Declined · the coordinator has been told");
+        }
+        refresh();
+      }
+      function respCard(t) {
+        return '<div class="x-rate x-rate--resp" data-resp="' + t.id + '"><div class="x-block" style="gap: 4px"><b class="x-item__name">' + esc(t.title) + '</b><span class="x-meta">' + esc(t.area) + " · " + esc(when(t)) + "</span></div>" +
+          '<div class="x-row">' + badge(t.urgency) + cat(t.category) + "</div>" +
+          '<div class="x-actions"><button class="x-btn x-btn--primary x-btn--sm" type="button" data-accept="' + t.id + '">Accept</button><button class="x-btn x-btn--sm" type="button" data-decline-open>Decline</button><button class="x-btn x-btn--ghost x-btn--sm" type="button" data-open="' + t.id + '">Details</button></div>' +
+          '<div class="x-block" data-decline-box hidden><input aria-label="Reason, optional" placeholder="Reason (optional)" maxlength="240" />' +
+          '<div class="x-actions"><button class="x-btn x-btn--primary x-btn--sm" type="button" data-decline="' + t.id + '">Confirm decline</button></div></div></div>';
+      }
+
+      /* ---------- detail ---------- */
+      function openTask(id) {
+        const t = state.tasks.find((x) => x.id === id);
+        if (!t || !canSee(t)) return;
+        myNotifs().forEach((n) => { if (n.task === id) n.read = true; });
+        renderBell();
+        state.openTask = id; renderDetail(); document.getElementById("modal").hidden = false; document.getElementById("close-detail").focus(); }
+      function closeTask() { state.openTask = null; document.getElementById("modal").hidden = true; }
+      function renderDetail() {
+        const t = state.tasks.find((x) => x.id === state.openTask);
+        if (!t) return;
+        const vs = t.assigned.map(volById).filter(Boolean);
+        const full = vs.length >= t.needed, done = t.status === "Completed";
+        const role = state.user.role, admin = role === "admin";
+        const inReview = REVIEW.includes(t.status);
+        const ms = done || !admin || inReview ? [] : matches(t);
+        const cu = custById(t.customer);
+        const facts = [["Category", t.category], ["Area", t.area], ["When", when(t)],
+          ["Volunteers", vs.length + " of " + t.needed], ["Beneficiaries", t.beneficiaries], ["Status", statusLabel(t)]];
+        if (role !== "customer") facts.push(["Requester", cu ? custLabel(cu) : "Walk-in"]);
+        if (t.status === "Rejected") facts.push(["Reason", (t.reason || "Not given") + (t.rejectNote ? " · " + t.rejectNote : "")]);
+        const label = (s) => '<h3 class="x-label">' + s + "</h3>";
+        const head =
+          '<div class="x-sheet__top"><div class="x-row">' + badge(t.urgency) + cat(t.category) + "</div>" +
+          '<button class="x-btn x-btn--ghost x-btn--sm" type="button" id="close-detail" data-close>Close</button></div>' +
+          '<div class="x-block"><h2>' + esc(t.title) + '</h2><p class="x-quote">“' + esc(t.raw) + "”</p></div>" +
+          '<dl class="x-facts">' + facts.map(([k, v]) => '<div><dt class="x-label">' + k + "</dt><dd>" + esc(v) + "</dd></div>").join("") + "</dl>";
+        const fbBlock = t.feedback ? '<div class="x-block">' + label("Feedback") + '<div class="x-fb">' + stars(t.feedback.stars) +
+          (t.feedback.comment ? '<p class="x-quote">“' + esc(t.feedback.comment) + "”</p>" : "") + "<span>" + stamp(t.feedback.at) + "</span></div></div>" : "";
+        const log = '<div class="x-block">' + label("Activity") +
+          '<ul class="x-log">' + t.log.slice().reverse().map((l) => "<li><time>" + stamp(l.at) + "</time>" + esc(l.text) + "</li>").join("") + "</ul>" +
+          (role === "customer" ? "" : '<div class="x-note" id="note-form" data-task="' + t.id + '"><input id="note" aria-label="Add a note" placeholder="Add a note…" /><button class="x-btn x-btn--sm" type="button" id="note-add">Add note</button></div>') +
+          "</div>";
+        const sheet = document.getElementById("sheet");
+        if (role === "customer") {
+          sheet.innerHTML = head +
+            '<div class="x-block">' + label("Your volunteer" + (vs.length > 1 ? "s" : "")) + '<div class="x-rows">' +
+            (vs.length ? vs.map((v) => volRow(v)).join("") : '<p class="x-empty">' + (t.status === "Rejected" ? "This request couldn't be accepted: " + esc(t.reason || "Not given") + "." : t.status === "Pending review" ? "Under review. You will get a notification once it is approved." : "Not assigned yet. You will get a notification when someone is.") + "</p>") + "</div></div>" +
+            (done && !t.feedback ? rateCard(t) : fbBlock) + log;
+          return;
+        }
+        if (role === "volunteer") {
+          const acts = respOf(t, state.user.id) !== "accepted" ? '<p class="x-meta">Accept this task in My Tasks to start it.</p>'
+            : t.status === "Assigned"
+            ? '<button class="x-btn x-btn--primary" type="button" data-set-status="In Progress" data-task="' + t.id + '">Mark In Progress</button><button class="x-btn" type="button" data-set-status="Completed" data-task="' + t.id + '">Mark Completed</button>'
+            : t.status === "In Progress" ? '<button class="x-btn x-btn--primary" type="button" data-set-status="Completed" data-task="' + t.id + '">Mark Completed</button>' : "";
+          sheet.innerHTML = head +
+            '<div class="x-block">' + label("Skills needed") + '<div class="x-tags">' + (t.skills.length ? t.skills.map((s) => '<span class="x-tag">' + esc(s) + "</span>").join("") : '<span class="x-meta">No specific skills required</span>') + "</div></div>" +
+            (acts ? '<div class="x-actions">' + acts + "</div>" : "") +
+            '<div class="x-block">' + label("Team") + '<div class="x-rows">' + vs.map((v) => volRow(v)).join("") + "</div></div>" + fbBlock + log;
+          return;
+        }
+        if (inReview) {
+          sheet.innerHTML = head +
+            '<div class="x-block">' + label("Skills needed") + '<div class="x-tags">' + (t.skills.length ? t.skills.map((s) => '<span class="x-tag">' + esc(s) + "</span>").join("") : '<span class="x-meta">No specific skills required</span>') + "</div></div>" +
+            (t.status === "Pending review"
+              ? (flags(t).length ? '<div class="x-block">' + label("Likely invalid?") + '<div class="x-row">' + flagPills(t) + '</div><p class="x-meta">Flags only. Nothing is rejected automatically.</p></div>' : "") +
+                '<div class="x-actions"><button class="x-btn x-btn--primary" type="button" data-approve="' + t.id + '">Approve</button><button class="x-btn" type="button" data-reject-open>Reject as invalid</button></div>' +
+                '<div class="x-block" id="reject-box" hidden>' + label("Reason") +
+                '<select id="rej-reason" aria-label="Reason">' + REASONS.map((r) => "<option>" + esc(r) + "</option>").join("") + "</select>" +
+                '<input id="rej-note" aria-label="Note, optional" placeholder="Note (optional)" maxlength="240" />' +
+                '<div class="x-actions"><button class="x-btn x-btn--primary x-btn--sm" type="button" data-reject="' + t.id + '">Confirm reject</button><button class="x-btn x-btn--ghost x-btn--sm" type="button" data-reject-cancel>Cancel</button></div></div>'
+              : '<p class="x-meta">Rejected requests stay off the board and out of matching.</p>') + log;
+          return;
+        }
+        sheet.innerHTML = head +
+          '<div class="x-block">' + label("Skills needed") + '<div class="x-tags">' + (t.skills.length ? t.skills.map((s) => '<span class="x-tag">' + esc(s) + "</span>").join("") : '<span class="x-meta">No specific skills required</span>') + "</div></div>" +
+          '<div class="x-actions">' + (NEXT[t.status] ? '<button class="x-btn x-btn--primary" type="button" data-advance="' + t.id + '">' + NEXT[t.status] + " →</button>" : "") +
+          '<select class="x-status" id="set-status" data-task="' + t.id + '" aria-label="Change status">' + STATUSES.map((s) => "<option" + (s === t.status ? " selected" : "") + ">" + s + "</option>").join("") + "</select></div>" +
+          fbBlock +
+          '<div class="x-block">' + label(done ? "Volunteers" : "Top matches") +
+          (done ? "" : full ? '<p class="x-meta">Fully staffed. Matches below are backups.</p>' : "") +
+          '<div class="x-rows">' + (done ? vs.map((v) => volRow(v)).join("") || '<p class="x-empty">Nobody was assigned.</p>' :
+            ms.length ? ms.map((m) => matchRow(m, t)).join("") : '<p class="x-empty">No free volunteers; everyone else holds 3 active tasks.</p>') +
+          "</div></div>" +
+          (done ? "" : '<div class="x-block">' + label("Assigned") + '<div class="x-rows">' +
+            (vs.length ? vs.map((v) => volRow(v, respPill(t, v) + '<button class="x-btn x-btn--ghost x-btn--sm" type="button" data-unassign="' + v.id + '" data-task="' + t.id + '">Remove</button>')).join("") : '<p class="x-empty">No one yet.</p>') +
+            "</div></div>") + log;
+      }
+      function rateCard(t) {
+        const vs = t.assigned.map(volById).filter(Boolean);
+        return '<div class="x-rate" data-rate="' + t.id + '"><div class="x-block" style="gap: 4px"><b class="x-item__name">Rate this help</b><span class="x-meta">' + esc(shortTitle(t)) +
+          (vs.length ? " · " + esc(vs.map((v) => v.name).join(", ")) : "") + "</span></div>" +
+          '<div class="x-starpick" role="group" aria-label="Stars">' + [1, 2, 3, 4, 5].map((n) => '<button type="button" data-star="' + n + '" aria-label="' + n + " star" + (n > 1 ? "s" : "") + '" aria-pressed="false">★</button>').join("") + "</div>" +
+          '<input aria-label="Comment, optional" placeholder="Comment (optional)" maxlength="240" />' +
+          '<div class="x-actions"><button class="x-btn x-btn--primary x-btn--sm" type="button" data-rate-submit="' + t.id + '">Submit</button></div></div>';
+      }
+      function volRow(v, side) {
+        return '<div class="x-item">' + av(v, true) + '<div class="x-item__body"><span class="x-item__name">' + esc(v.name) + '</span><span class="x-meta">' + esc(v.area) + " · ★ " + v.rating.toFixed(1) + " · " + activeLoad(v.id) + " active</span></div>" + (side ? '<div class="x-item__side">' + side + "</div>" : "") + "</div>";
+      }
+      function matchRow(m, t) {
+        const v = m.vol;
+        return '<div class="x-item">' + av(v, true) +
+          '<div class="x-item__body"><span class="x-item__name">' + esc(v.name) + "</span>" +
+          '<span class="x-meta">' + esc(v.area) + " · ★ " + v.rating.toFixed(1) + " · load " + m.load + "/3</span>" +
+          (m.hit.length ? '<div class="x-tags">' + m.hit.map((s) => '<span class="x-tag">' + esc(s) + "</span>").join("") + "</div>" : "") +
+          '<p class="x-why">' + esc(m.why) + "</p></div>" +
+          '<div class="x-item__side"><span class="x-score" title="Match score ' + m.total + ' of 100"><span class="x-bar" aria-hidden="true"><i style="width:' + m.total + '%"></i></span><b>' + m.total + "</b></span>" +
+          '<button class="x-btn x-btn--sm" type="button" data-assign="' + v.id + '" data-task="' + t.id + '">Assign</button></div></div>';
+      }
+
+      /* ---------- volunteers ---------- */
+      function renderVols() {
+        const q = document.getElementById("q-vol").value.trim().toLowerCase();
+        const list = state.vols.filter((v) => !q || [v.name, v.area, v.skills.join(" "), v.days.join(" ")].join(" ").toLowerCase().includes(q));
+        const head = '<div class="x-vrow x-vhead"><span></span>' + ["Volunteer", "Skills", "Availability", "Feedback", "Rating", "Load"].map((h) => '<span class="x-label">' + h + "</span>").join("") + "</div>";
+        document.getElementById("vol-list").innerHTML = list.length ? head + list.map((v) => {
+          const load = activeLoad(v.id);
+          return '<div class="x-vrow">' + av(v, true) +
+            '<div class="x-item__body"><span class="x-item__name">' + esc(v.name) + '</span><span class="x-meta">' + esc(v.area) + "</span></div>" +
+            '<div class="x-tags">' + v.skills.map((s) => '<span class="x-tag">' + esc(s) + "</span>").join("") + "</div>" +
+            '<span class="x-meta">' + v.days.join(", ") + "<br />" + v.slots.join(", ") + "</span>" +
+            '<div class="x-fb"><span>' + v.feedback.length + " feedback" + (v.feedback.length ? " · " + v.nRatings + " ratings in all" : "") + "</span>" +
+            v.feedback.slice().sort((a, b) => b.at - a.at).slice(0, 2).map((f) => "<span>" + stars(f.stars) + (f.comment ? " “" + esc(f.comment) + "”" : "") + "</span>").join("") + "</div>" +
+            '<span class="x-num">★ ' + v.rating.toFixed(1) + "</span>" +
+            '<span class="x-num' + (load >= 3 ? " x-full" : "") + '">' + (load >= 3 ? "Full 3/3" : load + "/3") + "</span></div>";
+        }).join("") : '<p class="x-empty">No volunteer matches “' + esc(q) + "”.</p>";
+      }
+      function openVol() { document.getElementById("vol-drawer").hidden = false; document.getElementById("v-name").focus(); }
+      function closeVol() { document.getElementById("vol-drawer").hidden = true; }
+      const splitList = (s, allowed) => s.split(",").map((x) => x.trim()).filter(Boolean)
+        .map((x) => allowed.find((a) => a.toLowerCase() === x.toLowerCase() || a.toLowerCase().startsWith(x.toLowerCase())) || null).filter(Boolean);
+      function addVolunteer() {
+        const name = document.getElementById("v-name").value.trim();
+        if (!name) { toast("Enter a name"); return; }
+        const skills = [...new Set(splitList(document.getElementById("v-skills").value, SKILLS))];
+        const days = [...new Set(splitList(document.getElementById("v-days").value, DAYS))];
+        const slots = [...new Set(splitList(document.getElementById("v-slots").value, SLOTS))];
+        const rating = Math.min(5, Math.max(3, parseFloat(document.getElementById("v-rating").value) || 4.5));
+        const password = genPassword(name);
+        state.vols.push({ id: uid("v"), name, area: document.getElementById("v-area").value, skills,
+          days: days.length ? days : ["Sat", "Sun"], slots: slots.length ? slots : ["Morning"], rating, nRatings: 1, feedback: [], password });
+        ["v-name", "v-skills", "v-days", "v-slots"].forEach((id) => (document.getElementById(id).value = ""));
+        toast(name + " added to the roster · password: " + password + " (shown once)", 8000);
+        closeVol();
+        refresh();
+      }
+
+      /* ---------- new request ---------- */
+      const SAMPLES = [
+        "Urgent: elderly lady in Jayanagar needs insulin and groceries picked up today evening.",
+        "Need 5 volunteers to teach computer skills to kids at Koramangala community centre every Saturday morning.",
+        "Flooding near HSR Layout, families need food packets and drinking water ASAP, about 40 people.",
+        "Need a driver to take 3 wheelchair users to an Indiranagar clinic on Monday at 10am.",
+      ];
+      const SAMPLE_LABELS = ["Insulin pickup", "Computer class", "HSR flooding", "Wheelchair ride"];
+      const F = { title: "f-title", category: "f-cat", urgency: "f-urg", area: "f-area", day: "f-day", slot: "f-slot", needed: "f-need", beneficiaries: "f-ben" };
+      function readDraft() {
+        const d = state.draft;
+        for (const k in F) d[k] = document.getElementById(F[k]).value;
+        d.needed = Math.max(1, parseInt(d.needed, 10) || 1);
+        d.beneficiaries = Math.max(1, parseInt(d.beneficiaries, 10) || 1);
+        d.skills = [...new Set(splitList(document.getElementById("f-skills").value, SKILLS))];
+        d.customer = state.user.role === "customer" ? state.user.id : document.getElementById("f-cust").value || null;
+        showJson();
+        renderLocation();
+      }
+      function showJson() {
+        const { found, flood, reclass, ...d } = state.draft;
+        document.getElementById("json").textContent = JSON.stringify(d, null, 2);
+      }
+      function renderLocation() {
+        const d = state.draft;
+        if (!d) return;
+        const p = AREA_PROFILES[d.area];
+        document.getElementById("area-insight").innerHTML = p
+          ? '<span class="x-label">Area insight · ' + esc(d.area) + '</span><span class="x-risk" data-r="' + p.floodRisk + '">Flood risk: ' + p.floodRisk + "</span><p>" + esc(p.note) + "</p>" +
+            '<span class="x-label">Common needs here</span><div class="x-row">' + p.needs.map((n) => '<button type="button" class="x-chipbtn" data-cat-pick="' + esc(n) + '" title="Set category to ' + esc(n) + '">' + esc(n) + "</button>").join("") + "</div>"
+          : "";
+        const w = document.getElementById("loc-warn");
+        const show = d.category === "Disaster Relief" && d.flood && p && p.floodRisk === "Low";
+        w.hidden = !show;
+        if (!show) return;
+        const near = nearbyFloodProne(d.area);
+        w.innerHTML = "<b>Check location</b><p>Flooding is rarely reported in " + esc(d.area) + ". It may be waterlogging, a burst pipe or a fallen tree. Confirm the exact spot, or did you mean a nearby flood-prone area?</p>" +
+          '<div class="x-row">' + near.map((a) => '<button type="button" class="x-chipbtn" data-area-pick="' + esc(a) + '">' + esc(a) + " · " + AREA_PROFILES[a].floodRisk + "</button>").join("") +
+          '<button type="button" class="x-chipbtn" data-reclass>Reclassify as Other / Infrastructure</button></div>' +
+          '<p class="x-meta">This does not block the task; you can create it as it is.</p>';
+      }
+      function structure() {
+        const raw = document.getElementById("raw").value.trim();
+        if (!raw) { toast("Paste or pick a request first"); return; }
+        const d = parse(raw);
+        const me = state.user.role === "customer" ? custById(state.user.id) : null;
+        if (!d.area) d.area = me ? me.area : AREAS[0];
+        d.customer = me ? me.id : null;
+        state.draft = d;
+        for (const k in F) document.getElementById(F[k]).value = d[k];
+        document.getElementById("f-skills").value = d.skills.join(", ");
+        document.getElementById("f-cust").value = "";
+        document.getElementById("formgrid").hidden = false;
+        const miss = Object.keys(d.found).filter((k) => !d.found[k]);
+        document.getElementById("parse-note").textContent = miss.length
+          ? "Check the defaults: no " + miss.join(", ") + " found in the text" + (me && !d.found.area ? ", so the area is set to yours" : "") + "."
+          : "All fields found. Edit anything before creating the task.";
+        showJson();
+        renderLocation();
+        toast("Structured as " + d.category + " · " + d.urgency);
+      }
+      function resetCompose() {
+        state.draft = null;
+        document.getElementById("raw").value = "";
+        document.getElementById("formgrid").hidden = true;
+        document.getElementById("loc-warn").hidden = true;
+        document.getElementById("parse-note").textContent = "Nothing parsed yet.";
+        document.getElementById("json").textContent = "{}";
+      }
+      function createTask() {
+        if (!state.draft) return;
+        readDraft();
+        const { found, flood, reclass, ...d } = state.draft;
+        const isCust = state.user.role === "customer";
+        const t = { id: uid("t"), ...d, status: isCust ? "Pending review" : "Open", noArea: !found.area, assigned: [], log: [], feedback: null };
+        const by = state.user.role === "customer" ? "Request submitted by " + state.user.name + "." : "Task created from an intake message.";
+        logTo(t, by);
+        if (reclass && t.category === "Other") logTo(t, "Reclassified as Other / Infrastructure after a location check.");
+        state.tasks.unshift(t);
+        resetCompose();
+        if (state.user.role === "customer") {
+          toast("Request sent · it's under review, you'll be notified once it's approved");
+          notify("admin", "New request awaiting review: ‘" + shortTitle(t) + "’ from " + state.user.name + " in " + t.area + ".", t.id);
+          setTab("mine");
+          refresh();
+          return;
+        }
+        toast("Task created · see the matches");
+        setTab("board");
+        refresh();
+        openTask(t.id);
+      }
+
+      /* ---------- my tasks, profile ---------- */
+      function renderMine() {
+        const u = state.user;
+        if (!u || u.role === "admin") return;
+        const list = visibleTasks();
+        renderGroups(document.getElementById("mine-board"), list);
+        const pend = u.role === "volunteer" ? list.filter((t) => respOf(t, u.id) === "awaiting") : [];
+        document.getElementById("resp-block").hidden = !pend.length;
+        const resps = document.getElementById("resps"), key = u.id + ":" + pend.map((t) => t.id).join();
+        if (resps.dataset.key !== key) { resps.dataset.key = key; resps.innerHTML = pend.map(respCard).join(""); }
+        const rateBlock = document.getElementById("rate-block");
+        const rej = u.role === "customer" ? list.filter((t) => t.status === "Rejected") : [];
+        document.getElementById("mine-rej").hidden = !rej.length;
+        document.getElementById("mine-rej-list").innerHTML = rej.map(card).join("");
+        if (u.role === "customer") {
+          const toRate = list.filter((t) => t.status === "Completed" && !t.feedback);
+          rateBlock.hidden = !toRate.length;
+          const rates = document.getElementById("rates");
+          const keep = new Set(toRate.map((t) => t.id));
+          const have = [...rates.querySelectorAll("[data-rate]")].map((el) => el.dataset.rate);
+          if (have.join() !== [...keep].join()) rates.innerHTML = toRate.map(rateCard).join("");
+        } else rateBlock.hidden = true;
+      }
+      function renderProfile() {
+        const u = state.user;
+        if (!u || u.role !== "volunteer") return;
+        const v = volById(u.id);
+        const tg = (group, items, on) => '<div class="x-toggles" data-group="' + group + '">' +
+          items.map((i) => '<button type="button" class="x-toggle" data-toggle="' + esc(i) + '" aria-pressed="' + on.includes(i) + '">' + esc(i) + "</button>").join("") + "</div>";
+        const fb = v.feedback.slice().sort((a, b) => b.at - a.at);
+        document.getElementById("profile").innerHTML =
+          '<div class="x-intro"><h2 class="x-h">' + esc(v.name) + '</h2><p class="x-sub">' + esc(v.area) + " · " + stars(v.rating) + " " + v.rating.toFixed(2) + " from " + v.nRatings + " ratings · " + activeLoad(v.id) + " of 3 active tasks</p></div>" +
+          '<div class="x-block"><h3 class="x-label">Skills</h3>' + tg("skills", SKILLS, v.skills) + "</div>" +
+          '<div class="x-block"><h3 class="x-label">Available days</h3>' + tg("days", DAYS, v.days) + "</div>" +
+          '<div class="x-block"><h3 class="x-label">Available slots</h3>' + tg("slots", SLOTS, v.slots) + "</div>" +
+          '<div class="x-actions"><button class="x-btn x-btn--primary" type="button" id="save-profile">Save changes</button></div>' +
+          '<div class="x-block"><h3 class="x-label">Recent feedback</h3><div class="x-rows">' +
+          (fb.length ? fb.map((f) => { const t = state.tasks.find((x) => x.id === f.task); return '<div class="x-fb" style="padding: 12px 0; border-bottom: 1px solid var(--stroke-secondary)">' + stars(f.stars) + "<span>" + esc(t ? shortTitle(t) : "") + " · " + stamp(f.at) + "</span>" + (f.comment ? '<p class="x-quote">“' + esc(f.comment) + "”</p>" : "") + "</div>"; }).join("") : '<p class="x-empty">No feedback yet.</p>') +
+          "</div></div>";
+      }
+      function saveProfile() {
+        const v = volById(state.user.id);
+        const pick = (g) => [...document.querySelectorAll('#profile [data-group="' + g + '"] [aria-pressed="true"]')].map((b) => b.dataset.toggle);
+        const days = pick("days"), slots = pick("slots");
+        if (!days.length || !slots.length) { toast("Keep at least one day and one slot"); return; }
+        v.skills = pick("skills"); v.days = days; v.slots = slots;
+        toast("Profile saved · matching uses it now");
+        refresh();
+      }
+
+      /* ---------- sign in ---------- */
+      const CREDS = {
+        admin: "<b>Admin</b> · username <code>admin</code> · password <code>admin123</code><br />Full access: requests, board, volunteers, assigning and any status.",
+        volunteer: "<b>Volunteer</b> · username <code>volunteer</code> · your own password<br />Sees My Tasks, updates status, edits skills and availability.",
+        customer: "<b>Customer</b> · username <code>customer</code> · your own password<br />Submits requests, follows status, gets notifications, gives feedback.",
+      };
+      const accountsFor = (r) => (r === "volunteer" ? state.vols : CUSTOMERS);
+      function setSignupMode(on) {
+        const r = state.loginRole, up = !!on && r !== "admin";
+        state.signup = up;
+        document.getElementById("l-signin").hidden = up;
+        document.getElementById("l-signup").hidden = !up;
+        const mode = document.getElementById("l-mode");
+        mode.hidden = r === "admin";
+        mode.textContent = up ? "Have an account? Sign in" : "New here? Create an account";
+        ["s-skills-row", "s-days-row", "s-slots-row"].forEach((id) => (document.getElementById(id).hidden = r !== "volunteer"));
+        ["s-name", "s-skills", "s-pass", "s-pass2"].forEach((id) => (document.getElementById(id).value = ""));
+        document.querySelectorAll("#l-signup [data-toggle]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+        document.getElementById("s-err").textContent = "";
+        renderStrength();
+        if (up) document.getElementById("s-name").focus();
+      }
+      function strengthOf(p) {
+        if (p.length < 6) return "weak";
+        const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(p)).length;
+        return p.length >= 10 && kinds >= 3 ? "strong" : kinds >= 2 || p.length >= 10 ? "ok" : "weak";
+      }
+      function renderStrength() {
+        const p = document.getElementById("s-pass").value, h = document.getElementById("s-strength");
+        if (!p) { h.textContent = ""; h.removeAttribute("data-s"); return; }
+        const s = strengthOf(p);
+        h.dataset.s = s;
+        h.innerHTML = "Strength: <b>" + s + "</b>" + (s === "strong" ? "" : " · mix letters, digits and symbols, 10+ characters");
+      }
+      function createAccount() {
+        const r = state.loginRole;
+        if (r === "admin") return;
+        const err = (m) => (document.getElementById("s-err").textContent = m);
+        const name = document.getElementById("s-name").value.trim();
+        const area = document.getElementById("s-area").value;
+        const pass = document.getElementById("s-pass").value;
+        const pass2 = document.getElementById("s-pass2").value;
+        if (!name) return err("Enter your name.");
+        if (pass.length < 6) return err("Use a password of at least 6 characters.");
+        if (pass !== pass2) return err("The two passwords do not match.");
+        if (accountsFor(r).some((a) => a.password === pass)) return err("That password is already in use. Please choose another.");
+        if (r === "volunteer") {
+          const picked = (g) => [...document.querySelectorAll("#l-signup [data-group=\"" + g + "\"] [aria-pressed=\"true\"]")].map((b) => b.dataset.toggle);
+          const days = picked("days"), slots = picked("slots");
+          if (!days.length || !slots.length) return err("Pick at least one day and one slot.");
+          const skills = [...new Set(document.getElementById("s-skills").value.split(",").map((x) => x.trim()).filter(Boolean)
+            .map((x) => SKILLS.find((s) => s.toLowerCase() === x.toLowerCase()) || x))];
+          const v = { id: uid("v"), name, area, skills, days, slots, rating: 4.5, nRatings: 0, feedback: [], password: pass };
+          state.vols.push(v);
+          state.user = { role: "volunteer", id: v.id, name: v.name };
+        } else {
+          const c = { id: uid("c"), name, area, password: pass };
+          CUSTOMERS.push(c);
+          fillCustomers();
+          state.user = { role: "customer", id: c.id, name: c.name };
+        }
+        err("");
+        enterApp();
+        toast("Account created. Remember your password; it's your login.");
+      }
+      function setLoginRole(r) {
+        state.loginRole = r;
+        document.querySelectorAll("[data-role-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.roleTab === r)));
+        document.getElementById("l-username").value = r;
+        document.getElementById("l-pass").value = "";
+        document.getElementById("l-err").textContent = "";
+        document.getElementById("l-creds").innerHTML = CREDS[r];
+        setSignupMode(false);
+      }
+      function signIn(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        const err = (m) => (document.getElementById("l-err").textContent = m);
+        try {
+          const r = state.loginRole || "admin";
+          const pass = (document.getElementById("l-pass").value || "").trim();
+          const user = (document.getElementById("l-username").value || "").trim().toLowerCase();
+          if (r === "admin") {
+            if (user !== "admin" || pass !== "admin123") return err("Wrong username or password. Try admin / admin123.");
+            state.user = { role: "admin", id: "admin", name: "Coordinator" };
+          } else {
+            if (user !== r) return err("Use the username " + r + ".");
+            const a = accountsFor(r).find((x) => x.password && x.password === pass);
+            if (!a) return err("No account matches that password.");
+            state.user = { role: r, id: a.id, name: a.name };
+          }
+          err("");
+          enterApp();
+        } catch (ex) {
+          err("Sign-in failed: " + (ex && ex.message ? ex.message : ex));
+        }
+      }
+      function enterApp() {
+        try { enterAppInner(); }
+        catch (ex) {
+          document.getElementById("l-err").textContent = "Could not open the app: " + (ex && ex.message ? ex.message : ex);
+          if (window.console) console.error(ex);
+        }
+      }
+      function enterAppInner() {
+        const u = state.user, role = u.role;
+        document.getElementById("login").hidden = true;
+        document.getElementById("app").hidden = false;
+        document.getElementById("me-name").textContent = role === "customer" ? custLabel(custById(u.id)) : u.name;
+        document.getElementById("me-role").textContent = role;
+        document.getElementById("me-av").textContent = initials(u.name);
+        document.querySelectorAll("#tabs [data-roles]").forEach((b) => (b.hidden = !b.dataset.roles.split(" ").includes(role)));
+        document.getElementById("tab-mine").textContent = role === "customer" ? "My Requests" : "My Tasks";
+        document.getElementById("mine-h").textContent = role === "customer" ? "My requests" : "My tasks";
+        document.getElementById("mine-sub").textContent = role === "customer"
+          ? "Only your requests, grouped by status. You get a notification when a volunteer is assigned, starts and finishes."
+          : "Tasks assigned to you. Start a task when you head out and complete it when you are done.";
+        document.getElementById("brand-sub").textContent = role === "customer"
+          ? "Ask for help in your own words. We structure it and match a nearby volunteer."
+          : role === "volunteer" ? "Your tasks, your availability and the feedback you have earned." : "Community volunteer coordination, from a message to a matched volunteer in seconds.";
+        document.getElementById("new-h").textContent = role === "customer" ? "Tell us what you need" : "Paste a request as it arrived";
+        document.getElementById("new-sub").textContent = role === "customer"
+          ? "Write it as you would on WhatsApp: what, where and when. You can check every field before sending."
+          : "A WhatsApp message, a phone note, a walk-in. Parsed with keyword dictionaries and regex, with no network calls.";
+        document.getElementById("create").textContent = role === "customer" ? "Send request" : "Create task";
+        document.getElementById("row-cust").hidden = role === "customer";
+        resetCompose();
+        setTab(role === "volunteer" ? "mine" : role === "customer" ? "mine" : "new");
+        refresh();
+        const unread = myNotifs().filter((n) => !n.read).length;
+        toast("Signed in as " + u.name + (unread ? " · " + unread + " unread notification" + (unread > 1 ? "s" : "") : ""));
+      }
+      function signOut() {
+        closeTask(); closeVol(); toggleBell(false);
+        state.user = null;
+        document.getElementById("app").hidden = true;
+        document.getElementById("login").hidden = false;
+        setLoginRole(state.loginRole);
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- wiring ---------- */
+      function setTab(tab) {
+        state.tab = tab;
+        document.querySelectorAll("#tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+        ["new", "board", "mine", "profile", "vols", "how"].forEach((p) => (document.getElementById("panel-" + p).hidden = p !== tab));
+        if (tab === "profile") renderProfile();
+      }
+      function refresh() {
+        if (!state.user) return;
+        renderTiles(); renderBell();
+        if (state.user.role === "admin") { renderBoard(); renderVols(); }
+        else { renderMine(); if (state.tab === "profile") renderProfile(); }
+        if (state.openTask) renderDetail();
+      }
+
+      fill(document.getElementById("f-cat"), CATEGORIES);
+      fill(document.getElementById("f-urg"), URGENCIES);
+      fill(document.getElementById("f-area"), AREAS);
+      fill(document.getElementById("f-day"), DAYS);
+      fill(document.getElementById("f-slot"), SLOTS);
+      fill(document.getElementById("q-cat"), CATEGORIES, "All categories");
+      fill(document.getElementById("q-urg"), URGENCIES, "All urgencies");
+      fill(document.getElementById("v-area"), AREAS);
+      document.getElementById("samples").innerHTML = SAMPLES.map((s, i) =>
+        '<button type="button" class="x-sample" data-sample="' + i + '" title="' + esc(s) + '">' + SAMPLE_LABELS[i] + "</button>").join("");
+
+      function fillCustomers() {
+        const sel = document.getElementById("f-cust"), keep = sel.value;
+        sel.innerHTML = '<option value="">Walk-in / no account</option>' + CUSTOMERS.map((c) => '<option value="' + c.id + '">' + esc(custLabel(c)) + "</option>").join("");
+        sel.value = keep;
+      }
+      fillCustomers();
+      fill(document.getElementById("s-area"), AREAS);
+      const chipRow = (items) => items.map((i) => '<button type="button" class="x-toggle" data-toggle="' + esc(i) + '" aria-pressed="false">' + esc(i) + "</button>").join("");
+      document.getElementById("s-days").innerHTML = chipRow(DAYS);
+      document.getElementById("s-slots").innerHTML = chipRow(SLOTS);
+      document.getElementById("l-demo").innerHTML =
+        "<li><b>Customers</b> · username <code>customer</code></li>" + CUSTOMERS.map((c) => "<li>" + esc(c.name) + " · <code>" + esc(c.password) + "</code></li>").join("") +
+        "<li><br /><b>Volunteers</b> · username <code>volunteer</code></li>" + state.vols.map((v) => "<li>" + esc(v.name) + " · <code>" + esc(v.password) + "</code></li>").join("");
+
+      document.addEventListener("click", (e) => {
+        const el = (s) => e.target.closest(s);
+        let b;
+        if (!el(".x-bellwrap")) toggleBell(false);
+        if (el("#bell")) return toggleBell();
+        if (el("#mark-read")) return markAllRead();
+        if (el("#signout")) return signOut();
+        if ((b = el("[data-role-tab]"))) return setLoginRole(b.dataset.roleTab);
+        if ((b = el("#notif-pop [data-open]"))) { toggleBell(false); return openTask(b.dataset.open); }
+        if ((b = el("[data-tab]"))) return setTab(b.dataset.tab);
+        if ((b = el("[data-star]"))) {
+          const box = b.closest("[data-rate]"), n = +b.dataset.star;
+          box.dataset.stars = n;
+          box.querySelectorAll("[data-star]").forEach((s) => { s.classList.toggle("is-on", +s.dataset.star <= n); s.setAttribute("aria-pressed", String(+s.dataset.star === n)); });
+          return;
+        }
+        if ((b = el("[data-rate-submit]"))) { const box = b.closest("[data-rate]"); return submitFeedback(box.dataset.rate, +box.dataset.stars || 0, box.querySelector("input").value); }
+        if ((b = el("[data-accept]"))) return respond(b.dataset.accept, true);
+        if ((b = el("[data-decline-open]"))) { const box = b.closest("[data-resp]").querySelector("[data-decline-box]"); box.hidden = !box.hidden; if (!box.hidden) box.querySelector("input").focus(); return; }
+        if ((b = el("[data-decline]"))) return respond(b.dataset.decline, false, b.closest("[data-resp]").querySelector("input").value);
+        if ((b = el("[data-toggle]"))) return b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+        if (el("#save-profile")) return saveProfile();
+        if ((b = el("[data-set-status]"))) return setStatus(state.tasks.find((x) => x.id === b.dataset.task), b.dataset.setStatus);
+        if ((b = el("[data-area-pick]"))) { document.getElementById("f-area").value = b.dataset.areaPick; readDraft(); return toast("Area set to " + b.dataset.areaPick); }
+        if ((b = el("[data-cat-pick]"))) { document.getElementById("f-cat").value = b.dataset.catPick; readDraft(); return toast("Category set to " + b.dataset.catPick); }
+        if (el("[data-reclass]")) { document.getElementById("f-cat").value = "Other"; state.draft.reclass = true; readDraft(); return toast("Reclassified as Other / Infrastructure"); }
+        if ((b = el("[data-sample]"))) { document.getElementById("raw").value = SAMPLES[b.dataset.sample]; return structure(); }
+        if ((b = el("[data-approve]"))) return approve(b.dataset.approve);
+        if (el("[data-reject-open]")) { const box = document.getElementById("reject-box"); box.hidden = false; return document.getElementById("rej-reason").focus(); }
+        if (el("[data-reject-cancel]")) { document.getElementById("reject-box").hidden = true; return; }
+        if ((b = el("[data-reject]"))) return reject(b.dataset.reject);
+        if ((b = el("[data-advance]"))) return advance(b.dataset.advance);
+        if ((b = el("[data-assign]"))) return assign(b.dataset.task, b.dataset.assign);
+        if ((b = el("[data-unassign]"))) return unassign(b.dataset.task, b.dataset.unassign);
+        if (el("[data-close]") || e.target.id === "modal") return closeTask();
+        if (el("[data-close-vol]") || e.target.id === "vol-drawer") return closeVol();
+        if (el("#open-add")) return openVol();
+        if ((b = el("[data-open]"))) return openTask(b.dataset.open);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { if (state.openTask) closeTask(); closeVol(); if (state.user) toggleBell(false); }
+        const c = e.target.closest && e.target.closest(".x-task");
+        if (c && e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openTask(c.dataset.open); }
+      });
+      function addNote() {
+        const box = document.getElementById("note-form"), input = document.getElementById("note");
+        if (!box || !input) return;
+        const text = input.value.trim();
+        if (!text) return;
+        const t = state.tasks.find((x) => x.id === box.dataset.task);
+        if (!t) return;
+        logTo(t, "Note: " + text);
+        toast("Note added");
+        renderDetail();
+      }
+      document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#note-add")) addNote(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.isComposing) return;
+        const id = e.target && e.target.id;
+        if (id === "note") { e.preventDefault(); addNote(); }
+        else if (id === "l-username" || id === "l-pass") { e.preventDefault(); signIn(); }
+        else if (["s-name", "s-area", "s-skills", "s-pass", "s-pass2"].includes(id)) { e.preventDefault(); createAccount(); }
+      });
+      document.getElementById("l-mode").addEventListener("click", () => setSignupMode(!state.signup));
+      document.getElementById("signup-btn").addEventListener("click", createAccount);
+      document.getElementById("s-pass").addEventListener("input", renderStrength);
+      document.getElementById("parse").addEventListener("click", structure);
+      document.getElementById("clear").addEventListener("click", () => { document.getElementById("raw").value = ""; document.getElementById("raw").focus(); });
+      document.getElementById("create").addEventListener("click", createTask);
+      document.getElementById("form").addEventListener("input", readDraft);
+      document.getElementById("form").addEventListener("change", readDraft);
+      ["q-task", "q-cat", "q-urg"].forEach((id) => document.getElementById(id).addEventListener("input", renderBoard));
+      document.getElementById("q-vol").addEventListener("input", renderVols);
+      document.getElementById("add-vol").addEventListener("click", addVolunteer);
+      document.getElementById("signin-btn").addEventListener("click", () => signIn());
+      document.addEventListener("change", (e) => {
+        if (e.target.id === "set-status") setStatus(state.tasks.find((x) => x.id === e.target.dataset.task), e.target.value);
+      });
+
+      setLoginRole("admin");
+    </script>
+  </body>
+</html>
